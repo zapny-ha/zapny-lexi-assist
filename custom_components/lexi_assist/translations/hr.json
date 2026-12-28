@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Postavljanje LexiAssist Voice Lexicon",
+        "title": "Postavljanje Zapny LexiAssist",
         "description": "Otkriveni jezik asistenta: {detected_language}. Odaberi početni jezik naredbi (ili Custom za bilo koji drugi jezik — svaki glagol, alias entiteta i odgovor možeš urediti u bočnom panelu).",
         "data": {
           "language": "Početni jezik glasovnih naredbi",

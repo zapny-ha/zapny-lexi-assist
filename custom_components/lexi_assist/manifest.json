@@ -1,6 +1,6 @@
 {
   "domain": "lexi_assist",
-  "name": "LexiAssist Voice Lexicon",
+  "name": "Zapny LexiAssist",
   "codeowners": [
     "@stanogustafik"
   ],
@@ -11,9 +11,9 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/stanogustafik/Lexi-Assist-HA-integration",
+  "documentation": "https://github.com/zapny-ha/zapny-lexi-assist",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/stanogustafik/Lexi-Assist-HA-integration/issues",
+  "issue_tracker": "https://github.com/zapny-ha/zapny-lexi-assist/issues",
   "requirements": [],
-  "version": "1.3.7"
+  "version": "1.3.8"
 }

@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "LexiAssist Voice Lexicon instellen",
+        "title": "Zapny LexiAssist instellen",
         "description": "Gedetecteerde assistenttaal: {detected_language}. Kies de starttaal voor commando's (of Custom voor elke andere taal — elk werkwoord, elke entiteitsalias en elk antwoord pas je aan in het zijpaneel).",
         "data": {
           "language": "Starttaal voor spraakcommando's",
