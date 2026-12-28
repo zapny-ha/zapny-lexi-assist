@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Konfiguracja LexiAssist Voice Lexicon",
+        "title": "Konfiguracja Zapny LexiAssist",
         "description": "Wykryty język asystenta: {detected_language}. Wybierz początkowy język poleceń (lub Custom dla dowolnego innego języka — każdy czasownik, alias encji i odpowiedź możesz edytować w panelu bocznym).",
         "data": {
           "language": "Początkowy język poleceń głosowych",

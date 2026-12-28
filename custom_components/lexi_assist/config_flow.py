@@ -1,4 +1,4 @@
-"""Config flow for LexiAssist Voice Lexicon with auto-detected Assist language."""
+"""Config flow for Zapny LexiAssist with auto-detected Assist language."""
 
 from __future__ import annotations
 

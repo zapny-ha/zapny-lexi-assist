@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configura LexiAssist Voice Lexicon",
+        "title": "Configura Zapny LexiAssist",
         "description": "Lingua dell'assistente rilevata: {detected_language}. Scegli la lingua iniziale dei comandi (o Custom per qualsiasi altra lingua — ogni verbo, alias di entità e risposta si modifica nel pannello laterale).",
         "data": {
           "language": "Lingua iniziale dei comandi vocali",

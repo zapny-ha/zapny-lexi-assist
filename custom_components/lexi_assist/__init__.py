@@ -1,4 +1,4 @@
-"""LexiAssist Voice Lexicon custom integration for Home Assistant."""
+"""Zapny LexiAssist custom integration for Home Assistant."""
 
 from __future__ import annotations
 

@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="assets/icon.png" alt="LexiAssist Logo" width="96" height="96" />
+  <img src="assets/icon@2x.png" alt="Zapny LexiAssist" width="128" height="128" />
 </p>
 
-# LexiAssist — spraaklexicon voor Home Assistant
+# Zapny LexiAssist — spraaklexicon voor Home Assistant
 
 🇬🇧 [English](README.md) · 🇩🇪 [Deutsch](README.de.md) · 🇳🇱 **Nederlands** · 🇵🇱 [Polski](README.pl.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇮🇹 [Italiano](README.it.md) · 🇫🇷 [Français](README.fr.md)
+
+Onderdeel van de [Zapny](https://zapny.eu)-familie: kleine, betrouwbare uitbreidingen voor Home Assistant.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
@@ -120,13 +122,13 @@ LexiAssist meldt `MATCH_ALL`-taalondersteuning en volledige Unicode-normalisatie
 
 ### Optie A: via HACS (aanbevolen)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stanogustafik&repository=Lexi-Assist-HA-integration&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
 Of handmatig in HACS:
 1. Open in Home Assistant **HACS → Integrations**.
 2. Klik rechtsboven op **⋮** en kies **Custom repositories**.
-3. Plak `https://github.com/stanogustafik/Lexi-Assist-HA-integration`, categorie **Integration**, klik **Add**.
-4. Zoek **LexiAssist Voice Lexicon**, klik **Download** en **herstart Home Assistant**.
+3. Plak `https://github.com/zapny-ha/zapny-lexi-assist`, categorie **Integration**, klik **Add**.
+4. Zoek **Zapny LexiAssist**, klik **Download** en **herstart Home Assistant**.
 
 ### Optie B: handmatige installatie
 
@@ -141,7 +143,7 @@ Of handmatig in HACS:
 ## Eerste instelling en koppeling met Assist
 
 1. **Integratie toevoegen:**
-   - **Instellingen → Apparaten & diensten → + Integratie toevoegen**, zoek **LexiAssist Voice Lexicon**.
+   - **Instellingen → Apparaten & diensten → + Integratie toevoegen**, zoek **Zapny LexiAssist**.
    - Bevestig of wijzig de voorgekozen **starttaal voor spraakcommando’s** (herkend uit de Assist-pipeline — of **Custom / Empty Starter** om vanaf nul te beginnen).
    - Vul optioneel een AI-fallbackagent in (bijv. `conversation.openai_conversation`) of laat leeg voor 100 % lokaal.
 2. **Koppelen aan de spraakpipeline:**
@@ -370,3 +372,6 @@ LexiAssist bevat transparante PNG-pictogrammen in `custom_components/lexi_assist
 - **Vooraf ingestelde commandogroepen:** 10
 - **Vooraf geladen entiteiten:** 0
 - **Combinaties:** worden bij het opslaan gecompileerd (enkele ms in een normaal huis), zodra je entiteiten toevoegt
+
+---
+<sub>Zapny is een onafhankelijk project en is niet verbonden aan Home Assistant of Nabu Casa.</sub>

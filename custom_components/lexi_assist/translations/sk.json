@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Nastavenie LexiAssist Voice Lexicon",
+        "title": "Nastavenie Zapny LexiAssist",
         "description": "Zistený jazyk asistenta: {detected_language}. Vyber úvodný jazyk príkazov (alebo Custom pre akýkoľvek iný jazyk — každé sloveso, alias entity aj odpoveď si môžeš upraviť v bočnom paneli).",
         "data": {
           "language": "Úvodný jazyk hlasových príkazov",

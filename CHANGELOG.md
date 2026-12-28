@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (beta)
+
+### Changes
+- **New name: Zapny LexiAssist.** LexiAssist is now part of the [Zapny](https://zapny.eu) family of Home Assistant add-ons. The integration, the panel title and the setup dialog show the new name, and the icons are new. Nothing changes in your setup: the integration ID (`lexi_assist`), the panel address, your dictionaries and settings stay the same.
+- The repository moves to `github.com/zapny-ha/zapny-lexi-assist`. Old links are redirected by GitHub; in HACS, add the repository again with the new address.
+
 ## 1.4.0b5 (beta)
 
 ### New

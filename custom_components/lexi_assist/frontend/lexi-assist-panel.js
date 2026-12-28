@@ -1691,7 +1691,7 @@ class LexiAssistPanel extends HTMLElement {
           ${this._narrow ? '<button class="menu-btn" id="haMenuBtn">☰</button>' : ""}
           <img src="/lexi_assist_static/icon.png" alt="LexiAssist" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'" />
           <div>
-            <h1 class="title">LexiAssist Voice Lexicon${_ver ? '<span class="ver">v' + this._escapeHtml(_ver) + "</span>" : ""}</h1>
+            <h1 class="title">Zapny LexiAssist${_ver ? '<span class="ver">v' + this._escapeHtml(_ver) + "</span>" : ""}</h1>
             <div class="meta">${this._escapeHtml(this._t("top.connected", { count: liveEntities.length }))}</div>
             ${this._renderDictBar()}
           </div>

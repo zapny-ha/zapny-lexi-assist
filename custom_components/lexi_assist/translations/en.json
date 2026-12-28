@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up LexiAssist Voice Lexicon",
+        "title": "Set up Zapny LexiAssist",
         "description": "Detected assistant language: {detected_language}. Choose your starter command language below (or select Custom for any other language — you can freely customize every verb, entity alias, and reply in the sidebar panel).",
         "data": {
           "language": "Voice command starter language",

@@ -1,4 +1,4 @@
-"""Constants for the LexiAssist Voice Lexicon integration."""
+"""Constants for the Zapny LexiAssist integration."""
 
 DOMAIN = "lexi_assist"
 INTEGRATION_VERSION = "1.4.0b5"
