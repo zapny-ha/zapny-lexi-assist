@@ -7,7 +7,7 @@ const WS_KEY_V1 = "lexi-sandbox-workspace-v1"; // <= 1.3: one workspace, read on
 const ST_KEY = "lexi-sandbox-states-v1";
 const VOICE_KEY = "lexi-sandbox-voice-lang";
 let VOICE_LANG = (() => { try { return localStorage.getItem(VOICE_KEY) || "sk"; } catch { return "sk"; } })();
-const PANEL_VERSION = "1.4.0b6";
+const PANEL_VERSION = "1.4.0b7";
 
 const AREAS = {
   "light.obyvacka_strop": "Obývačka", "light.vianocna_retaz": "Obývačka", "climate.klima_obyvacka": "Obývačka",
@@ -45,6 +45,9 @@ const DEFAULT_STATES = () => ({
   "script.uprac_kuchynu": ["off", { friendly_name: "Uprac kuchyňu" }],
   "scene.filmovy_vecer": ["unknown", { friendly_name: "Filmový večer" }],
   "button.restart_routera": ["unknown", { friendly_name: "Reštart routera" }],
+  "media_player.nest_kuchyna": ["idle", { friendly_name: "Google Nest kuchyňa", supported_features: 0 }],
+  "media_player.sonos_obyvacka": ["playing", { friendly_name: "Sonos obývačka (hrá hudba)", supported_features: 1048576 }],
+  "tts.sandbox_hlas": ["unknown", { friendly_name: "Simulovaný hlas" }],
   "conversation.home_assistant": ["unknown", { friendly_name: "Home Assistant" }],
   "conversation.openai_conversation": ["unknown", { friendly_name: "OpenAI Conversation (simulácia)" }],
 });
@@ -161,7 +164,7 @@ const ready = (async () => {
   py.FS.writeFile("/lexi/homeassistant/__init__.py", "");
   py.FS.writeFile("/lexi/homeassistant/core.py", "class HomeAssistant:\n    pass\n");
   py.FS.writeFile("/lexi/lexi_assist/__init__.py", "");
-  const files = ["lexicon_engine.py", "dictionaries.py", "learning.py", "language_presets.py", "language_presets.json", "lexicon_seed.json", "bridge.py"];
+  const files = ["lexicon_engine.py", "dictionaries.py", "learning.py", "speakers.py", "language_presets.py", "language_presets.json", "lexicon_seed.json", "bridge.py"];
   await Promise.all(files.map(async (f) => {
     const r = await fetch("py/" + f);
     if (!r.ok) throw new Error(f + ": HTTP " + r.status);
@@ -315,13 +318,21 @@ $("#assist").addEventListener("submit", async (e) => {
   const inp = $("#assist-text"); const text = inp.value.trim(); if (!text) return;
   inp.value = ""; say("me", text);
   try {
-    const r = await callWS({ type: "sandbox/assist", text, language: VOICE_LANG, device_id: "sandbox_speaker" });
+    const devSel = $("#assist-device");
+    const device = devSel ? devSel.value : "sandbox_speaker";
+    const r = await callWS({ type: "sandbox/assist", text, language: VOICE_LANG, device_id: device });
     const where = r.dictionary_name ? " · 📖 " + r.dictionary_name : "";
+    // 1.4.0b7: reply speaker – the Voice satellite stays silent, the reply plays elsewhere.
+    const on = r.reply_player ? " · odpoveď na " + r.reply_player_name + (r.reply_announce ? " (oznámenie, hudba pokračuje)" : "") : "";
     if (r.matched) {
       const live = r.live_entity_state;
       let speech = r.rendered_speech || "";
       if (r.entry.intent_type === "query" && live === "unavailable") speech = r.entry.spoken_label + " nie je dostupné.";
-      say("bot", speech.trim() || "(tichá odpoveď)", `${r.match_type} · ${r.confidence} · ${r.latency_ms} ms${where}`);
+      if (r.reply_player && speech.trim()) {
+        log.unshift({ t: new Date(), call: r.reply_announce ? "media_player.play_media (announce)" : "tts.speak", ids: [r.reply_player], data: { message: speech.trim() }, notes: ["odpoveď zaznela na " + r.reply_player_name] });
+        refresh();
+      }
+      say("bot", speech.trim() || "(tichá odpoveď, nikde nič nezaznie)", `${r.match_type} · ${r.confidence} · ${r.latency_ms} ms${where}${speech.trim() ? on : ""}`);
     } else if (r.learned) {
       say("bot", r.speech, "🎓 režim učenia" + where);
     } else if (r.ai_calls && r.ai_calls.length) {

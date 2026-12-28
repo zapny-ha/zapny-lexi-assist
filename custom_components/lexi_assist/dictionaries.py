@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from .language_presets import apply_language_pack_to_workspace, build_initial_workspace
 from .lexicon_engine import LexiconEngine, migrate_workspace
+from .speakers import normalize_speakers
 
 MAIN_ID = "main"
 LIBRARY_VERSION = 1
@@ -225,6 +226,16 @@ class DictionaryLibrary:
     @property
     def fallback_agent_id(self) -> str:
         return str(self.meta.get("shared", {}).get("fallbackAgentId") or "")
+
+    @property
+    def speakers(self) -> dict[str, Any]:
+        """Reply speakers per voice satellite (1.4.0b7), shared by every dictionary."""
+        return normalize_speakers(self.meta.get("shared", {}).get("speakers"))
+
+    def set_speakers(self, cfg: dict[str, Any]) -> dict[str, Any]:
+        self.meta.setdefault("shared", {})["speakers"] = normalize_speakers(cfg)
+        self._touch()
+        return self.speakers
 
     # ---------- engines ----------
     def workspace(self, did: str | None = None) -> dict[str, Any]:

@@ -410,6 +410,29 @@ class PhraseEntry:
     group_action: str = ""
     source: str = "entity"  # entity | group | attribute
     created_at: int = 0
+    # Voice satellites (device ids) this phrase is limited to; empty = every satellite and the
+    # typed Assist dialog (1.4.0b7).
+    satellites: tuple[str, ...] = ()
+
+
+def item_satellites(item: dict[str, Any] | None) -> tuple[str, ...]:
+    """Device ids an entity, group, attribute command or command is limited to (empty = all)."""
+    raw = (item or {}).get("satellites") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    return tuple(sorted({str(d).strip() for d in raw if str(d).strip()}))
+
+
+def combine_satellites(*limits: tuple[str, ...]) -> tuple[str, ...] | None:
+    """Satellites where every limit applies: None when two limits have nothing in common."""
+    result: set[str] | None = None
+    for lim in limits:
+        if not lim:
+            continue
+        result = set(lim) if result is None else result & set(lim)
+        if not result:
+            return None
+    return tuple(sorted(result)) if result else ()
 
 
 def _record_time(rec: dict[str, Any]) -> int:
@@ -465,6 +488,8 @@ class LexiconEngine:
         self.phrases: list[PhraseEntry] = []
         self.exact_map: dict[str, PhraseEntry] = {}
         self.number_map: dict[str, PhraseEntry] = {}
+        self.exact_by_device: dict[str, dict[str, PhraseEntry]] = {}
+        self.number_by_device: dict[str, dict[str, PhraseEntry]] = {}
         self.collisions: list[dict[str, Any]] = []
         self.blocked: list[PhraseEntry] = []
         self.phrase_count: int = 0
@@ -502,6 +527,34 @@ class LexiconEngine:
         # Phrases the user marked as nonsensical in Combinations: (normalized key, entity id).
         blocked_keys = blocked_phrase_keys(workspace, fold)
         blocked: list[PhraseEntry] = []
+        # Phrases limited to some satellites: device id -> {"E"|"N": {key: entry}}.
+        scoped: dict[str, dict[str, dict[str, PhraseEntry]]] = {}
+
+        def place(entry: PhraseEntry, req_num: bool) -> None:
+            """Store an entry in the shared map or in the maps of its satellites."""
+            kind = "N" if req_num else "E"
+            if entry.satellites:
+                maps = [scoped.setdefault(d, {"E": {}, "N": {}})[kind] for d in entry.satellites]
+            else:
+                maps = [number_map if req_num else exact_map]
+            for target in maps:
+                existing = target.get(entry.key)
+                if existing is None:
+                    target[entry.key] = entry
+                elif (
+                    existing.entity_id != entry.entity_id
+                    or existing.service != entry.service
+                    or existing.option_value != entry.option_value
+                ):
+                    bucket = collision_buckets.setdefault(
+                        entry.key,
+                        [{"entityId": existing.entity_id, "service": existing.service}],
+                    )
+                    collision_item = {"entityId": entry.entity_id, "service": entry.service}
+                    if entry.option_value is not None:
+                        collision_item["option"] = entry.option_value
+                    if collision_item not in bucket:
+                        bucket.append(collision_item)
 
         def register(
             raw_phrase: str,
@@ -542,10 +595,13 @@ class LexiconEngine:
                 else "service"
             )
             req_num = bool((action or {}).get("requiresNumber", False))
+            sats = combine_satellites(item_satellites(entity), item_satellites(action))
+            if sats is None:
+                return  # the entity and the command are limited to different satellites
 
             opt_value = option[0] if option else None
             token = (
-                f"{'N' if req_num else 'E'}:{key}|{entity['entityId']}|{service}|{opt_value or ''}"
+                f"{'N' if req_num else 'E'}:{key}|{entity['entityId']}|{service}|{opt_value or ''}|{','.join(sats)}"
             )
             if token in seen_tokens:
                 return
@@ -573,30 +629,13 @@ class LexiconEngine:
                 option_label=option[1] if option else "",
                 source=entity.get("_source", "entity"),
                 created_at=_record_time(entity),
+                satellites=sats,
             )
             if (key, entry.entity_id) in blocked_keys:
                 blocked.append(entry)
                 return
             phrases.append(entry)
-
-            target = number_map if req_num else exact_map
-            existing = target.get(key)
-            if existing is None:
-                target[key] = entry
-            elif (
-                existing.entity_id != entry.entity_id
-                or existing.service != entry.service
-                or existing.option_value != entry.option_value
-            ):
-                bucket = collision_buckets.setdefault(
-                    key,
-                    [{"entityId": existing.entity_id, "service": existing.service}],
-                )
-                collision_item = {"entityId": entry.entity_id, "service": entry.service}
-                if entry.option_value is not None:
-                    collision_item["option"] = entry.option_value
-                if collision_item not in bucket:
-                    bucket.append(collision_item)
+            place(entry, req_num)
 
         for entity in entities:
             area = area_map.get(entity.get("areaId")) if entity.get("areaId") else None
@@ -779,6 +818,7 @@ class LexiconEngine:
                 "friendlyName": spoken,
                 "_source": "attribute",
                 "createdAt": _record_time(cmd),
+                "satellites": list(item_satellites(cmd)),
             }
             cmd_phrases = [
                 str(p).strip() for p in (cmd.get("phrases") or []) if str(p).strip()
@@ -832,7 +872,7 @@ class LexiconEngine:
                 key = normalize_text(clean, fold)
                 if not key:
                     continue
-                token = f"G:{key}|{joined_ids}|{service}"
+                token = f"G:{key}|{joined_ids}|{service}|{','.join(item_satellites(grp))}"
                 if token in seen_tokens:
                     continue
                 seen_tokens.add(token)
@@ -855,28 +895,21 @@ class LexiconEngine:
                     group_action=action,
                     source="group",
                     created_at=_record_time(grp),
+                    satellites=item_satellites(grp),
                 )
                 if (key, joined_ids) in blocked_keys:
                     blocked.append(entry)
                     continue
                 phrases.append(entry)
-
-                existing = exact_map.get(key)
-                if existing is None:
-                    exact_map[key] = entry
-                elif existing.entity_id != entry.entity_id or existing.service != entry.service:
-                    bucket = collision_buckets.setdefault(
-                        key,
-                        [{"entityId": existing.entity_id, "service": existing.service}],
-                    )
-                    collision_item = {"entityId": entry.entity_id, "service": entry.service}
-                    if collision_item not in bucket:
-                        bucket.append(collision_item)
+                place(entry, False)
 
         self.phrases = phrases
         self.blocked = blocked
         self.exact_map = exact_map
         self.number_map = number_map
+        # A satellite with its own phrases sees them on top of the shared ones (its own win).
+        self.exact_by_device = {d: {**exact_map, **m["E"]} for d, m in scoped.items()}
+        self.number_by_device = {d: {**number_map, **m["N"]} for d, m in scoped.items()}
         self.phrase_count = len(phrases)
         self.collisions = [{"key": k, "targets": v} for k, v in collision_buckets.items()]
         self.build_time_ms = round((time.perf_counter() - t0) * 1000, 2)
@@ -949,6 +982,7 @@ class LexiconEngine:
                     "created_at": p.created_at,
                     "collision": p.key in collision_keys and not only_blocked,
                     "blocked": only_blocked,
+                    "satellites": list(p.satellites),
                 }
                 for p in items[:limit]
             ],
@@ -1110,9 +1144,15 @@ class LexiconEngine:
             "data": data,
         }
 
-    def match(self, raw_text: str) -> dict[str, Any]:
-        """Match spoken input in <1ms using O(1) lookup, numeric slot extraction, and optional fuzzy fallback."""
+    def match(self, raw_text: str, device_id: str | None = None) -> dict[str, Any]:
+        """Match spoken input in <1ms using O(1) lookup, numeric slot extraction, and optional fuzzy fallback.
+
+        device_id is the voice satellite that heard the sentence: phrases limited to it are
+        added to (and win over) the shared ones; phrases limited to other satellites are not used.
+        """
         t0 = time.perf_counter()
+        exact_map = self.exact_by_device.get(device_id or "", self.exact_map)
+        number_map = self.number_by_device.get(device_id or "", self.number_map)
         settings = self.workspace.get("settings", {})
         fold = bool(settings.get("foldDiacritics", True))
         fillers = settings.get("fillerWords", [])
@@ -1123,12 +1163,12 @@ class LexiconEngine:
         if not normalized:
             return {"matched": False, "match_type": "fallback", "latency_ms": 0.0}
 
-        if hit := self.exact_map.get(normalized):
+        if hit := exact_map.get(normalized):
             return self._result(hit, "exact", 1.0, None, normalized, t0)
 
         stripped = strip_fillers(normalized, fillers, fold)
         if stripped and stripped != normalized:
-            if hit := self.exact_map.get(stripped):
+            if hit := exact_map.get(stripped):
                 return self._result(hit, "filler_stripped", 0.99, None, stripped, t0)
 
         all_suffixes = [
@@ -1145,12 +1185,12 @@ class LexiconEngine:
         )
         if num_val is not None:
             cleaned_num = strip_fillers(num_stripped, fillers, fold)
-            hit = self.number_map.get(num_stripped) or self.number_map.get(cleaned_num)
+            hit = number_map.get(num_stripped) or number_map.get(cleaned_num)
             if not hit and stripped != normalized:
                 # The stored phrase may itself contain a filler word ("nastav jas na"):
                 # try again on the unstripped input.
                 raw_val, raw_stripped = extract_numeric_slot(normalized, all_suffixes, fold)
-                if raw_val is not None and (hit := self.number_map.get(raw_stripped)):
+                if raw_val is not None and (hit := number_map.get(raw_stripped)):
                     num_val, cleaned_num = raw_val, raw_stripped
             if hit:
                 return self._result(
@@ -1163,7 +1203,7 @@ class LexiconEngine:
                 if num_val is not None
                 else (stripped or normalized)
             )
-            pool = self.number_map if num_val is not None else self.exact_map
+            pool = number_map if num_val is not None else exact_map
             best_score = 0.0
             best_entry: PhraseEntry | None = None
             q_len = len(query)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0b7 (beta)
+
+### New
+- **Commands per speaker.** Entities, group commands, attribute commands and commands have a new choice, **Applies to speakers**. With nothing selected a phrase works everywhere, as before. With a selection it works only on those Voice speakers (Assist satellites), so the same sentence can do different things in different rooms: "turn on the light" said in the kid's room switches the kid's light, anywhere else the living-room light. A phrase limited to some speakers does not count as a collision with the same phrase elsewhere.
+- **Reply speaker.** New section **Commands → Speakers**: pick a default speaker for replies (for example a Google Nest) and, per Voice speaker, use the default, answer on the Voice speaker itself, or use another player. The Voice speaker then stays silent and the reply is spoken on the chosen player with text-to-speech (`tts.speak`). A command without a reply plays nothing anywhere, not even a beep. When the reply speaker is playing music and supports announcements (Music Assistant, Sonos and others), the reply is played as an announcement and the music continues. Replies of the AI agent, the learning mode and "unknown command" go to the reply speaker too. The typed Assist dialog always answers in the dialog. If the reply speaker or the voice is unavailable, the Voice speaker answers itself.
+- **Live tester:** "As if said on" picks a Voice speaker, and the result shows where the reply would be spoken.
+- **Sandbox:** two simulated Voice speakers (living room, kid's room), a simulated Google Nest and a Sonos that is playing music.
+
 ## 1.4.0b6 (beta)
 
 Same as 1.4.0b5, under the new name (also released in the stable **1.3.8**).

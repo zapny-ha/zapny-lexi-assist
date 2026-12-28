@@ -3,6 +3,7 @@ import json
 
 from lexi_assist.dictionaries import MAIN_ID, DictionaryLibrary
 from lexi_assist.learning import LearnBook, learn_reply, sentence_key
+from lexi_assist.speakers import reply_player
 from lexi_assist.language_presets import (
     apply_language_pack_to_workspace,
     build_initial_workspace,
@@ -11,7 +12,16 @@ from lexi_assist.language_presets import (
 
 LIB = None
 BOOK = None
-SPEAKERS = [{"device_id": "sandbox_speaker", "name": "Reproduktor v obývačke (simulácia)"}]
+SPEAKERS = [
+    {"device_id": "sandbox_speaker", "name": "Voice v obývačke (simulácia)"},
+    {"device_id": "sandbox_kid", "name": "Voice v detskej izbe (simulácia)"},
+]
+PLAYERS = [
+    {"entity_id": "media_player.nest_kuchyna", "name": "Google Nest kuchyňa", "announce": False},
+    {"entity_id": "media_player.sonos_obyvacka", "name": "Sonos obývačka", "announce": True},
+    {"entity_id": "media_player.televizor", "name": "Televízor", "announce": False},
+]
+TTS = [{"entity_id": "tts.sandbox_hlas", "name": "Simulovaný hlas"}]
 # Simulated AI agent: words that mean "on" / "off" in the sandbox languages.
 _ON = {"zapni", "zazni", "rozsviet", "zasviet", "pusti", "spusti", "nahod", "zapnout", "rozsvit", "wlacz", "einschalten", "an", "on", "enciende", "liga", "accendi", "allume", "aan", "включи", "увімкни"}
 _OFF = {"vypni", "zhasni", "vypnout", "zhasnout", "wylacz", "ausschalten", "aus", "off", "apaga", "desliga", "spegni", "eteins", "uit", "выключи", "вимкни"}
@@ -175,8 +185,9 @@ def handle(msg_json, ctx_json):
             res["automations_yaml"] = LIB.render_automations_yaml()
     elif t == "lexi_assist/test_phrase":
         did = msg.get("dictionary_id") or LIB.editing_id
-        res = LIB.engine(did).match(msg["text"])
+        res = LIB.engine(did).match(msg["text"], msg.get("device_id") or None)
         res["dictionary_id"] = did
+        res["reply_player"] = reply_player(LIB.speakers, msg.get("device_id"))
         if res.get("matched"):
             _speech(res, ctx)
             if msg.get("execute") and res.get("service_call") and res["entry"]["intent_type"] != "query":
@@ -184,10 +195,14 @@ def handle(msg_json, ctx_json):
     elif t == "sandbox/assist":
         # What Home Assistant's conversation agent does: route by the spoken language.
         did, e = LIB.engine_for_language(msg.get("language"))
-        res = e.match(msg["text"]) if e else {"matched": False, "no_dictionary": True}
+        device = msg.get("device_id", "")
+        res = e.match(msg["text"], device or None) if e else {"matched": False, "no_dictionary": True}
         res["dictionary_id"] = did
         res["dictionary_name"] = (LIB.info(did) or {}).get("name", "") if did else ""
-        device = msg.get("device_id", "")
+        player = reply_player(LIB.speakers, device)
+        res["reply_player"] = player
+        res["reply_player_name"] = next((p["name"] for p in PLAYERS if p["entity_id"] == player), player)
+        res["reply_announce"] = next((p["announce"] for p in PLAYERS if p["entity_id"] == player), False)
         lang = msg.get("language") or ""
         if res.get("matched"):
             BOOK.count("local")
@@ -228,6 +243,12 @@ def handle(msg_json, ctx_json):
             BOOK.forget_never()
         res = {**BOOK.payload(), "satellites": SPEAKERS}
         persist = action != "list"
+    elif t == "lexi_assist/speakers":
+        # Mirrors ws_speakers in websocket_api.py.
+        if msg["action"] == "save":
+            LIB.set_speakers(msg.get("config") or {})
+            persist = True
+        res = {"config": LIB.speakers, "satellites": SPEAKERS, "players": PLAYERS, "tts": TTS}
     elif t == "lexi_assist/dictionaries":
         action = msg["action"]
         did = msg.get("dictionary_id") or ""

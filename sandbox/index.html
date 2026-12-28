@@ -61,7 +61,7 @@ section h2{font-size:15px;margin:0 0 4px}section p.hint{margin:0 0 10px;color:va
 </head>
 <body>
 <div class="bar">
-  <h1>LexiAssist 1.4.0b6 <span>· testovacie okno (simulovaný Home Assistant)</span></h1>
+  <h1>LexiAssist 1.4.0b7 <span>· testovacie okno (simulovaný Home Assistant)</span></h1>
   <span id="engine-status">Engine: sťahujem Python (Pyodide)…</span>
   <span class="sp"></span>
   <label>Jazyk Assist <select id="voice-lang">
@@ -81,6 +81,9 @@ section h2{font-size:15px;margin:0 0 4px}section p.hint{margin:0 0 10px;color:va
       <h2>Assist (simulácia hlasového príkazu)</h2>
       <p class="hint">Napíš vetu tak, ako by ju povedal Whisper. Spracuje ju skutočný engine a príkaz sa vykoná na simulovaných zariadeniach.</p>
       <ul id="chat"></ul>
+      <label class="hint" style="display:block;margin-bottom:6px;">Hovoríš na <select id="assist-device" aria-label="Reproduktor Voice">
+        <option value="sandbox_speaker">Voice v obývačke</option><option value="sandbox_kid">Voice v detskej izbe</option><option value="">písaný dialóg (bez reproduktora)</option>
+      </select></label>
       <form id="assist"><input id="assist-text" autocomplete="off" placeholder="napr. zažni spálňovú lampu" aria-label="Hlasový príkaz"><button type="submit">Poslať</button></form>
     </section>
     <section>

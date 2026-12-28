@@ -15,11 +15,14 @@ const _depsReady = Promise.all([
   import("./lexi-option-catalog.js" + _q),
   import("./lexi-i18n.js" + _q),
   import("./lexi-learn.js" + _q),
-]).then(([catalog, i18n, learn]) => {
+  import("./lexi-speakers.js" + _q),
+]).then(([catalog, i18n, learn, speakers]) => {
   ({ getCatalogOptions, getCatalogPhrases } = catalog);
   ({ translate, resolveUiLanguage, UI_LANGUAGES, hasLanguage } = i18n);
   // 1.4.0b5: "✨ Learned" tab (learning mode + queue of sentences to learn)
   learn.installLearn(LexiAssistPanel.prototype, { foldText, searchWords, tokenScore, groupAction });
+  // 1.4.0b7: speakers (phrases per Voice satellite, reply speaker)
+  speakers.installSpeakers(LexiAssistPanel.prototype);
 });
 
 const TEMP_SUFFIXES = ["°c", "°f", "°", "degrees", "degree", "stupňov", "stupne", "stupeň", "stupňů", "stupně", "stopni", "stopnie", "grad", "grade", "fok", "fokra", "stupnjeva", "stupnja", "градусов", "градуса", "градусів", "градуси", "graden", "degrés", "degré", "gradi", "grado"];
@@ -247,6 +250,7 @@ class LexiAssistPanel extends HTMLElement {
     this._langWarning = null;
     this._dictForm = { name: "", language: "", mode: "pack" };
     this._testDictId = "";
+    this._testDevice = ""; // tester: as if said on this Voice satellite (1.4.0b7)
     this._cmdDomain = "light"; // selected domain in Commands, or "@settings"
     this._cmdDraft = null;
     this._cmdErrors = [];
@@ -465,6 +469,7 @@ class LexiAssistPanel extends HTMLElement {
       this._savedSnapshot = this._snapshot();
       this._stats = res.stats;
       this._haEntities = res.ha_entities || [];
+      if (!this._spk) this._spkLoad();
       this._conversationAgents = res.conversation_agents || [];
       this._detectedLanguage = res.detected_language || {};
       // The Assist language goes first, the rest stays in the server's (alphabetical) order.
@@ -1012,6 +1017,7 @@ class LexiAssistPanel extends HTMLElement {
         text: this._testText.trim(),
         execute: Boolean(executeReal),
         dictionary_id: this._testDictId || this._editingId || undefined,
+        device_id: this._testDevice || undefined,
       });
       this._render();
     } catch (err) {
@@ -1286,6 +1292,7 @@ class LexiAssistPanel extends HTMLElement {
         def,
         service: def.service,
         phrases: existing ? (existing.phrases || []).join(", ") : "",
+        satellites: existing ? [...(existing.satellites || [])] : [],
         reply: existing ? existing.responseTemplate ?? "" : this._ex(def.reply),
         options:
           def.slot === "option"
@@ -1305,6 +1312,7 @@ class LexiAssistPanel extends HTMLElement {
           dataTemplate: a.serviceDataTemplate || "{}",
           attr: a.slotAttribute || "",
           phrases: (a.phrases || []).join(", "),
+          satellites: [...(a.satellites || [])],
           reply: a.responseTemplate || "",
           options: JSON.parse(JSON.stringify(a.slotOptions || [])),
         });
@@ -1428,6 +1436,7 @@ class LexiAssistPanel extends HTMLElement {
                 : record.serviceDataTemplate,
             phrases,
             responseTemplate: reply,
+            satellites: [...(item.satellites || [])],
           };
         } else {
           ws.actions.splice(idx, 1);
@@ -1439,6 +1448,7 @@ class LexiAssistPanel extends HTMLElement {
           ...record,
           phrases,
           responseTemplate: reply,
+          satellites: [...(item.satellites || [])],
           enabled: true,
         });
       }
@@ -1666,6 +1676,15 @@ class LexiAssistPanel extends HTMLElement {
           border: 1px solid rgba(3, 105, 161, 0.25);
         }
         button.chip { cursor: pointer; }
+        .sat-scope { margin-top: 14px; }
+        .sat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sat-chip {
+          min-height: 36px; padding: 6px 12px; border-radius: 18px; cursor: pointer; font: inherit; font-size: 13px;
+          background: var(--card-background-color, #ffffff); color: var(--primary-text-color, #0f172a);
+          border: 1px solid var(--divider-color, #cbd5e1);
+        }
+        .sat-chip.on { background: var(--zapny-theme-accent, #FFB400); color: #0F1B2D; border-color: var(--zapny-theme-accent, #FFB400); font-weight: 600; }
+        .sat-chip:focus-visible { outline: 2px solid var(--primary-color, #0369a1); outline-offset: 2px; }
         .chip.used { opacity: 0.45; }
         .chip-x {
           background: none; border: none; color: inherit; cursor: pointer;
@@ -2193,14 +2212,14 @@ class LexiAssistPanel extends HTMLElement {
     const openDomain = (dom) => {
       this._cmdDomain = dom;
       this._cmdErrors = [];
-      if (dom !== "@settings") this._initCmdDraft(ws);
+      if (!dom.startsWith("@")) this._initCmdDraft(ws);
       this._render();
     };
     $$("[data-cmd-dom]").forEach((b) => (b.onclick = () => openDomain(b.getAttribute("data-cmd-dom"))));
     const addDomSel = $("cmdAddDomain");
     if (addDomSel) addDomSel.onchange = (e) => e.target.value && openDomain(e.target.value);
     const addCustom = () => {
-      if (this._cmdDomain === "@settings") {
+      if (this._cmdDomain.startsWith("@")) {
         this._cmdDomain = this._commandListDomains(ws)[0] || "light";
         this._initCmdDraft(ws);
       }
@@ -2217,7 +2236,7 @@ class LexiAssistPanel extends HTMLElement {
     if (newCmdBtn) newCmdBtn.onclick = addCustom;
     const addCustomBtn = $("addCustomCmdBtn");
     if (addCustomBtn) addCustomBtn.onclick = addCustom;
-    if (this._tab === "commands" && this._cmdDraft && this._cmdDomain !== "@settings") {
+    if (this._tab === "commands" && this._cmdDraft && !this._cmdDomain.startsWith("@")) {
       const draft = this._cmdDraft;
       const commit = () => {
         this._cmdErrors = this._commitCmdDraft(ws);
@@ -2327,6 +2346,7 @@ class LexiAssistPanel extends HTMLElement {
 
     this._bindDictEvents($, $$);
     if (this._tab === "learn" && this._bindLearnEvents) this._bindLearnEvents();
+    if (this._bindSpeakers) this._bindSpeakers();
     this._bindEntityFixEvents($, $$);
 
     // Modals
@@ -2778,6 +2798,7 @@ class LexiAssistPanel extends HTMLElement {
           <input value="${this._escapeHtml(active.responseTemplate || "")}" data-attr-edit="${activeIdx}" data-field="responseTemplate" placeholder="${this._escapeHtml(this._t("cmd.reply_ph"))}" />
           <div class="muted" style="margin-top:4px;">${this._escapeHtml(this._t(active.slot === "number" ? "attr.reply_hint_number" : "attr.reply_hint_option"))}</div>
         </div>
+        ${this._renderSatScope("attr", activeIdx, active)}
         ${examples.length ? `<div class="slot-box"><div class="muted" style="margin-bottom:4px;">${this._escapeHtml(this._t("attr.examples"))}</div>${examples.map((x) => "<div>„" + this._escapeHtml(x) + "“</div>").join("")}</div>` : ""}
       `;
     }
@@ -3121,6 +3142,7 @@ class LexiAssistPanel extends HTMLElement {
                 ${this._renderEntityAttributeSummary(ws, active)}
               </div>
             `}
+            ${this._renderSatScope("ent", activeIdx, active)}
           ` : '<div class="muted">' + this._escapeHtml(this._t("ent.pick_hint")) + "</div>"}
         </div>
       </div>
@@ -3204,6 +3226,7 @@ class LexiAssistPanel extends HTMLElement {
               </div>
             </div>
 
+            ${this._renderSatScope("grp", activeIdx, active)}
             <div>
               <label>${this._escapeHtml(this._t("grp.targets"))} (<span id="grpSelectedCount">${(active.entityIds || []).length}</span>)</label>
               <div class="chip-list" id="grpSelectedChips"></div>
@@ -3226,7 +3249,7 @@ class LexiAssistPanel extends HTMLElement {
     const builtIn = this._commandBuiltInDomains();
     const set = new Set(builtIn);
     (ws.actions || []).forEach((a) => (a.domains || []).forEach((d) => set.add(d)));
-    if (this._cmdDomain && this._cmdDomain !== "@settings") set.add(this._cmdDomain);
+    if (this._cmdDomain && !this._cmdDomain.startsWith("@")) set.add(this._cmdDomain);
     return [...builtIn, ...[...set].filter((d) => !builtIn.includes(d)).sort()];
   }
 
@@ -3274,6 +3297,10 @@ class LexiAssistPanel extends HTMLElement {
             <div style="font-weight:600;font-size:13px;">⚙ ${this._escapeHtml(this._t("set.engine_title"))}</div>
             <div class="muted" style="margin-top:3px;">${this._escapeHtml(this._t("set.lang_title"))}</div>
           </button>
+          <button class="list-btn ${sel === "@speakers" ? "active" : ""}" data-cmd-dom="@speakers">
+            <div style="font-weight:600;font-size:13px;">${this._escapeHtml(this._t("spk.title"))}</div>
+            <div class="muted" style="margin-top:3px;">${this._escapeHtml(this._t("spk.sub"))}</div>
+          </button>
           ${domains.length ? domains.map(listItem).join("") : this._renderListNone("cmd")}
           <div style="padding:12px 14px;">
             <label>+ ${this._escapeHtml(this._t("cmd.other_domain"))}</label>
@@ -3281,7 +3308,7 @@ class LexiAssistPanel extends HTMLElement {
             <div class="muted" style="margin-top:4px;">${this._escapeHtml(this._t("cmd.other_domain_hint"))}</div>
           </div>
         </div>
-        <div class="card editor-card">${sel === "@settings" ? this._renderEngineSettings(ws) : this._renderCommandEditor(ws)}</div>
+        <div class="card editor-card">${sel === "@settings" ? this._renderEngineSettings(ws) : sel === "@speakers" ? this._renderSpeakersSettings() : this._renderCommandEditor(ws)}</div>
       </div>
     `;
   }
@@ -3352,6 +3379,7 @@ class LexiAssistPanel extends HTMLElement {
             <div style="font-weight:600;font-size:13px;margin-bottom:8px;">${this._escapeHtml(this._t(def.label))} <span class="mono muted">${this._escapeHtml(def.call || def.service)}</span></div>
             <div style="margin-bottom:8px;"><label>${this._escapeHtml(this._t("cmd.verbs"))}</label><input data-cmd-field="${k([idx, "phrases"])}" value="${this._escapeHtml(item.phrases)}" placeholder="${this._escapeHtml(this._eg("ex.verbs"))}" /></div>
             <div><label>${this._escapeHtml(this._t("cmd.reply"))}</label><input data-cmd-field="${k([idx, "reply"])}" value="${this._escapeHtml(item.reply)}" placeholder="${this._escapeHtml(this._t("cmd.reply_ph"))}" /></div>
+            ${this._renderSatScope("cmd", idx, item)}
           </div>`;
         }
         return `<div class="card" style="padding:12px;border-style:dashed;">
@@ -3366,6 +3394,7 @@ class LexiAssistPanel extends HTMLElement {
           </div>
           <div style="margin-bottom:8px;"><label>${this._escapeHtml(this._t("cmd.verbs"))}</label><input data-cmd-field="${k([idx, "phrases"])}" value="${this._escapeHtml(item.phrases)}" placeholder="${this._escapeHtml(this._eg("ex.verbs"))}" /></div>
           <div><label>${this._escapeHtml(this._t("cmd.reply"))}</label><input data-cmd-field="${k([idx, "reply"])}" value="${this._escapeHtml(item.reply)}" placeholder="${this._escapeHtml(this._t("cmd.reply_ph"))}" /></div>
+          ${this._renderSatScope("cmd", idx, item)}
         </div>`;
       }).join("")}
       <button class="btn btn-sec" id="addCustomCmdBtn">+ ${this._escapeHtml(this._t("cmd.add_custom"))}</button>
@@ -3431,6 +3460,7 @@ class LexiAssistPanel extends HTMLElement {
         ${this._dicts.length > 1 ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><label style="margin:0;">${this._escapeHtml(this._t("dict.test_in"))}</label>
           <select id="testDictSel" style="width:auto;padding:4px 8px;font-size:12px;">${this._dicts.map((d) => `<option value="${this._escapeHtml(d.id)}" ${(this._testDictId || this._editingId) === d.id ? "selected" : ""}>${this._escapeHtml(d.name)} · ${this._escapeHtml(String(d.language || "").toUpperCase())}${d.active ? "" : " (" + this._escapeHtml(this._t("dict.inactive")) + ")"}</option>`).join("")}</select>
           <span class="muted">${this._escapeHtml(this._t("dict.test_hint"))}</span></div>` : ""}
+        ${this._renderTestDevice()}
         <label>${this._escapeHtml(this._t("test.label"))}</label>
         <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
           <input id="testInput" style="flex:1;min-width:240px;" placeholder="${this._escapeHtml(this._eg("ex.test_phrase"))}" value="${this._escapeHtml(this._testText)}" />
@@ -3444,6 +3474,7 @@ class LexiAssistPanel extends HTMLElement {
               <span class="mono">${r.latency_ms} ms</span>
             </div>
             ${r.matched ? (r.rendered_speech ? '<div style="font-size:15px;margin-bottom:10px;">' + this._escapeHtml(this._t("test.reply")) + ' <strong>"' + this._escapeHtml(r.rendered_speech) + '"</strong></div>' : '<div style="font-size:14px;margin-bottom:10px;" class="muted">' + this._escapeHtml(this._t("test.reply")) + " <strong>" + this._escapeHtml(this._t("common.silent")) + "</strong></div>") : ""}
+            ${r.matched && r.reply_player && r.rendered_speech ? '<div class="muted" style="margin-bottom:10px;">' + this._escapeHtml(this._t("test.reply_on", { name: this._spkPlayerName(r.reply_player) })) + "</div>" : ""}
             <pre>${this._escapeHtml(JSON.stringify(r, null, 2))}</pre>
           </div>
         ` : ""}

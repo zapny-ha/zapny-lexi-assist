@@ -20,6 +20,7 @@ from .language_presets import (
     load_language_presets,
 )
 from .lexicon_engine import LexiconEngine
+from .speakers import FEATURE_ANNOUNCE, reply_player
 from .entity_watch import async_update_issue, entity_issues
 from .storage import async_persist, get_learnbook, get_library, schedule_learn_save
 
@@ -34,6 +35,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_dictionaries)
     websocket_api.async_register_command(hass, ws_entity_fix)
     websocket_api.async_register_command(hass, ws_learn)
+    websocket_api.async_register_command(hass, ws_speakers)
 
 
 def _stats(engine: LexiconEngine) -> dict[str, Any]:
@@ -228,6 +230,7 @@ def ws_get_combinations(
         vol.Required("text"): str,
         vol.Optional("execute", default=False): bool,
         vol.Optional("dictionary_id"): str,
+        vol.Optional("device_id", default=""): str,
     }
 )
 @websocket_api.async_response
@@ -245,8 +248,11 @@ async def ws_test_phrase(
     if did not in lib.workspaces:
         connection.send_error(msg["id"], "not_found", f"Dictionary {did} does not exist")
         return
-    result = lib.engine(did).match(msg["text"])
+    # device_id: test as if this voice satellite heard the sentence (1.4.0b7).
+    device_id = msg.get("device_id") or None
+    result = lib.engine(did).match(msg["text"], device_id)
     result["dictionary_id"] = did
+    result["reply_player"] = reply_player(lib.speakers, device_id)
 
     if result.get("matched"):
         entry = result["entry"]
@@ -454,3 +460,45 @@ def ws_learn(
     if action != "list":
         schedule_learn_save(hass)
     connection.send_result(msg["id"], {**book.payload(), "satellites": _satellites(hass)})
+
+
+def _speaker_choices(hass: HomeAssistant) -> dict[str, Any]:
+    """Voice satellites, media players and text-to-speech entities for the Speakers section."""
+    players = [
+        {
+            "entity_id": st.entity_id,
+            "name": st.attributes.get("friendly_name") or st.entity_id,
+            "announce": bool(int(st.attributes.get("supported_features") or 0) & FEATURE_ANNOUNCE),
+        }
+        for st in hass.states.async_all("media_player")
+    ]
+    tts = [
+        {"entity_id": st.entity_id, "name": st.attributes.get("friendly_name") or st.entity_id}
+        for st in hass.states.async_all("tts")
+    ]
+    return {
+        "satellites": _satellites(hass),
+        "players": sorted(players, key=lambda x: str(x["name"]).lower()),
+        "tts": sorted(tts, key=lambda x: str(x["name"]).lower()),
+    }
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "lexi_assist/speakers",
+        vol.Required("action"): vol.In(["get", "save"]),
+        vol.Optional("config"): dict,
+    }
+)
+@websocket_api.async_response
+async def ws_speakers(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Reply speakers (1.4.0b7): which media player answers for each voice satellite."""
+    lib = get_library(hass)
+    if msg["action"] == "save":
+        lib.set_speakers(msg.get("config") or {})
+        await async_persist(hass, write_yaml=False)
+    connection.send_result(msg["id"], {"config": lib.speakers, **_speaker_choices(hass)})
