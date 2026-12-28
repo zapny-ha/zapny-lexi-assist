@@ -1,7 +1,7 @@
 """Constants for the Zapny LexiAssist integration."""
 
 DOMAIN = "lexi_assist"
-INTEGRATION_VERSION = "1.4.0b5"
+INTEGRATION_VERSION = "1.4.0b6"
 STORAGE_KEY = "lexi_assist_workspace"
 STORAGE_VERSION = 1
 LIBRARY_STORAGE_KEY = "lexi_assist_library"
