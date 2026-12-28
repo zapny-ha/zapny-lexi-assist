@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="assets/icon.png" alt="LexiAssist Logo" width="96" height="96" />
+  <img src="assets/icon@2x.png" alt="Zapny LexiAssist" width="128" height="128" />
 </p>
 
-# LexiAssist — hlasový slovník pre Home Assistant
+# Zapny LexiAssist — hlasový slovník pre Home Assistant
 
 🇬🇧 [English](README.md) · 🇩🇪 [Deutsch](README.de.md) · 🇳🇱 [Nederlands](README.nl.md) · 🇵🇱 [Polski](README.pl.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 **Slovenčina** · 🇮🇹 [Italiano](README.it.md) · 🇫🇷 [Français](README.fr.md)
+
+Súčasť rodiny [Zapny](https://zapny.eu): malé, spoľahlivé doplnky pre Home Assistant.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
@@ -118,13 +120,13 @@ LexiAssist deklaruje podporu `MATCH_ALL` a plnú Unicode normalizáciu, takže f
 
 ### Možnosť A: cez HACS (odporúčané)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stanogustafik&repository=Lexi-Assist-HA-integration&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
 Alebo ručne v HACS:
 1. V Home Assistant otvor **HACS → Integrations**.
 2. Klikni na **⋮** vpravo hore a vyber **Custom repositories**.
-3. Vlož `https://github.com/stanogustafik/Lexi-Assist-HA-integration`, kategória **Integration**, klikni **Add**.
-4. Nájdi **LexiAssist Voice Lexicon**, klikni **Download** a **reštartuj Home Assistant**.
+3. Vlož `https://github.com/zapny-ha/zapny-lexi-assist`, kategória **Integration**, klikni **Add**.
+4. Nájdi **Zapny LexiAssist**, klikni **Download** a **reštartuj Home Assistant**.
 
 ### Možnosť B: ručná inštalácia
 
@@ -139,7 +141,7 @@ Alebo ručne v HACS:
 ## Prvé nastavenie a prepojenie s Assist
 
 1. **Pridaj integráciu:**
-   - **Nastavenia → Zariadenia a služby → + Pridať integráciu**, vyhľadaj **LexiAssist Voice Lexicon**.
+   - **Nastavenia → Zariadenia a služby → + Pridať integráciu**, vyhľadaj **Zapny LexiAssist**.
    - Potvrď alebo zmeň predvybraný **štartovací jazyk hlasových príkazov** (zistený z Assist pipeline — alebo **Custom / Empty Starter** pre začiatok od nuly).
    - Voliteľne zadaj záložného AI agenta (napr. `conversation.openai_conversation`) alebo nechaj prázdne pre 100 % lokálny režim.
 2. **Prepoj s hlasovou pipeline:**
@@ -368,3 +370,6 @@ LexiAssist obsahuje priehľadné PNG ikony v `custom_components/lexi_assist/bran
 - **Prednastavené skupiny príkazov:** 10
 - **Prednastavené entity:** 0
 - **Kombinácie:** skompilujú sa pri uložení (pár ms pre bežnú domácnosť), hneď ako pridáš entity
+
+---
+<sub>Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>

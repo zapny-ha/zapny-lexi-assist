@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="assets/icon.png" alt="LexiAssist Logo" width="96" height="96" />
+  <img src="assets/icon@2x.png" alt="Zapny LexiAssist" width="128" height="128" />
 </p>
 
-# LexiAssist — słownik głosowy dla Home Assistant
+# Zapny LexiAssist — słownik głosowy dla Home Assistant
 
 🇬🇧 [English](README.md) · 🇩🇪 [Deutsch](README.de.md) · 🇳🇱 [Nederlands](README.nl.md) · 🇵🇱 **Polski** · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇮🇹 [Italiano](README.it.md) · 🇫🇷 [Français](README.fr.md)
+
+Część rodziny [Zapny](https://zapny.eu): małe, niezawodne dodatki do Home Assistant.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
@@ -118,13 +120,13 @@ LexiAssist deklaruje obsługę `MATCH_ALL` i pełną normalizację Unicode, wię
 
 ### Opcja A: przez HACS (zalecane)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stanogustafik&repository=Lexi-Assist-HA-integration&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
 Albo ręcznie w HACS:
 1. W Home Assistant otwórz **HACS → Integrations**.
 2. Kliknij **⋮** w prawym górnym rogu i wybierz **Custom repositories**.
-3. Wklej `https://github.com/stanogustafik/Lexi-Assist-HA-integration`, kategoria **Integration**, kliknij **Add**.
-4. Znajdź **LexiAssist Voice Lexicon**, kliknij **Download** i **uruchom ponownie Home Assistant**.
+3. Wklej `https://github.com/zapny-ha/zapny-lexi-assist`, kategoria **Integration**, kliknij **Add**.
+4. Znajdź **Zapny LexiAssist**, kliknij **Download** i **uruchom ponownie Home Assistant**.
 
 ### Opcja B: instalacja ręczna
 
@@ -139,7 +141,7 @@ Albo ręcznie w HACS:
 ## Pierwsza konfiguracja i połączenie z Assist
 
 1. **Dodaj integrację:**
-   - **Ustawienia → Urządzenia i usługi → + Dodaj integrację**, wyszukaj **LexiAssist Voice Lexicon**.
+   - **Ustawienia → Urządzenia i usługi → + Dodaj integrację**, wyszukaj **Zapny LexiAssist**.
    - Potwierdź lub zmień wybrany **startowy język poleceń** (wykryty z Assist pipeline — albo **Custom / Empty Starter**, aby zacząć od zera).
    - Opcjonalnie wpisz zapasowego agenta AI (np. `conversation.openai_conversation`) lub zostaw puste dla trybu w 100% lokalnego.
 2. **Połącz z potokiem głosowym:**
@@ -368,3 +370,6 @@ LexiAssist zawiera przezroczyste ikony PNG w `custom_components/lexi_assist/bran
 - **Wstępnie ustawione grupy poleceń:** 10
 - **Wstępnie dodane encje:** 0
 - **Kombinacje:** kompilowane przy zapisie (kilka ms w typowym domu), gdy tylko dodasz encje
+
+---
+<sub>Zapny to niezależny projekt, niezwiązany z Home Assistant ani Nabu Casa.</sub>
