@@ -8,7 +8,7 @@
 
 Fait partie de la famille [Zapny](https://zapny.eu) : de petits modules fiables pour Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ Au-delà des chiffres : les commandes locales fonctionnent même quand internet 
 - **Recherche intelligente, duplication et contrôle des doublons :** trouvez les entités par nom, pièce, alias ou entity ID avec des mots dans n’importe quel ordre (sans tenir compte des accents ni des terminaisons), dupliquez une entité ou une commande en un clic et recevez un avertissement avant d’enregistrer des phrases en conflit.
 - **Commandes personnalisées pour tout domaine :** n’importe quel service Home Assistant avec un modèle de données JSON.
 - **Panneau traduit :** anglais, slovaque, tchèque, polonais, croate, allemand, néerlandais, français, italien, russe et ukrainien (suit la langue de votre profil Home Assistant, modifiable dans la barre du haut).
-- **Mises à jour sans perte de données :** tout ce que vous configurez est stocké dans `.storage/lexi_assist_workspace` et conservé à chaque mise à jour via HACS.
+- **Mises à jour sans perte de données :** tout ce que vous configurez est stocké dans `.storage/lexi_assist_workspace` et conservé à chaque mise à jour via le Marketplace.
 - **Panneau natif dans la barre latérale :** ajoutez, modifiez et testez des phrases directement dans Home Assistant — les changements s’appliquent tout de suite, **sans redémarrage**.
 
 ---
@@ -118,15 +118,16 @@ LexiAssist déclare la prise en charge `MATCH_ALL` et une normalisation Unicode 
 
 ## Installation
 
-### Option A : via HACS (recommandé)
+### Option A : via le Marketplace (recommandé)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Ou manuellement dans HACS :
-1. Dans Home Assistant, ouvrez **HACS → Integrations**.
-2. Cliquez sur **⋮** en haut à droite et choisissez **Custom repositories**.
-3. Collez `https://github.com/zapny-ha/zapny-lexi-assist`, catégorie **Integration**, cliquez sur **Add**.
-4. Cherchez **Zapny LexiAssist**, cliquez sur **Download** et **redémarrez Home Assistant**.
+Ou manuellement :
+1. Dans Home Assistant, ouvrez **Paramètres → Marketplace** et choisissez **Ajouter grâce à un lien**.
+2. Collez `https://github.com/zapny-ha/zapny-lexi-assist` et cliquez sur **Ajouter**.
+3. Ouvrez **Zapny LexiAssist** dans la liste, cliquez sur **Installer** et **redémarrez Home Assistant**.
+
+Sur Home Assistant 2026.10 ou antérieur, ajoutez le même lien dans HACS via **Custom repositories**, type **Integration**. Le bouton ci-dessus nécessite la version 2026.11 ou ultérieure.
 
 ### Option B : installation manuelle
 
@@ -365,7 +366,7 @@ LexiAssist fournit des icônes PNG transparentes dans `custom_components/lexi_as
 
 ## Résumé du paquet
 
-- **Mode :** version HACS propre (aucune entité préchargée, choix automatique de la langue)
+- **Mode :** version Marketplace propre (aucune entité préchargée, choix automatique de la langue)
 - **Langues de départ :** slovaque (`sk`), tchèque (`cs`), polonais (`pl`), allemand (`de`), hongrois (`hu`), croate (`hr`), néerlandais (`nl`), italien (`it`), français (`fr`), anglais (`en`), russe (`ru`), ukrainien (`uk`), espagnol (`es`), portugais (`pt`) et Personnalisé (`custom`)
 - **Groupes de commandes préréglés :** 10
 - **Entités préchargées :** 0

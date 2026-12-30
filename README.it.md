@@ -8,7 +8,7 @@
 
 Fa parte della famiglia [Zapny](https://zapny.eu): piccoli componenti affidabili per Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ Oltre ai numeri: i comandi locali funzionano anche quando cade internet o il ser
 - **Ricerca intelligente, duplicazione e controllo dei duplicati:** trova le entità per nome, stanza, alias o entity ID con parole in qualsiasi ordine (accenti e desinenze non contano), duplica un’entità o un comando con un clic e ricevi un avviso prima di salvare frasi in conflitto.
 - **Comandi personalizzati per qualsiasi dominio:** qualsiasi servizio di Home Assistant con un modello di dati in JSON.
 - **Pannello tradotto:** inglese, slovacco, ceco, polacco, croato, tedesco, olandese, francese, italiano, russo e ucraino (segue la lingua del tuo profilo Home Assistant, modificabile nella barra in alto).
-- **Aggiornamenti senza perdita di dati:** tutto ciò che configuri è salvato in `.storage/lexi_assist_workspace` e resta a ogni aggiornamento tramite HACS.
+- **Aggiornamenti senza perdita di dati:** tutto ciò che configuri è salvato in `.storage/lexi_assist_workspace` e resta a ogni aggiornamento tramite il Marketplace.
 - **Pannello nativo nella barra laterale:** aggiungi, modifica e prova frasi direttamente in Home Assistant — le modifiche valgono subito, **senza riavvio**.
 
 ---
@@ -118,15 +118,16 @@ LexiAssist dichiara il supporto `MATCH_ALL` e la normalizzazione Unicode complet
 
 ## Installazione
 
-### Opzione A: tramite HACS (consigliato)
+### Opzione A: tramite il Marketplace (consigliato)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Oppure a mano in HACS:
-1. In Home Assistant apri **HACS → Integrations**.
-2. Clicca **⋮** in alto a destra e scegli **Custom repositories**.
-3. Incolla `https://github.com/zapny-ha/zapny-lexi-assist`, categoria **Integration**, clicca **Add**.
-4. Cerca **Zapny LexiAssist**, clicca **Download** e **riavvia Home Assistant**.
+Oppure a mano:
+1. In Home Assistant apri **Impostazioni → Marketplace** e scegli **Aggiungi dal collegamento**.
+2. Incolla `https://github.com/zapny-ha/zapny-lexi-assist` e clicca **Aggiungi**.
+3. Apri **Zapny LexiAssist** nell’elenco, clicca **Installa** e **riavvia Home Assistant**.
+
+In Home Assistant 2026.10 o precedente aggiungi lo stesso link in HACS da **Custom repositories**, tipo **Integration**. Il pulsante qui sopra richiede la versione 2026.11 o successiva.
 
 ### Opzione B: installazione manuale
 
@@ -365,7 +366,7 @@ LexiAssist include icone PNG trasparenti in `custom_components/lexi_assist/brand
 
 ## Riepilogo del pacchetto
 
-- **Modalità:** release HACS pulita (nessuna entità precaricata, scelta automatica della lingua)
+- **Modalità:** release Marketplace pulita (nessuna entità precaricata, scelta automatica della lingua)
 - **Lingue iniziali:** slovacco (`sk`), ceco (`cs`), polacco (`pl`), tedesco (`de`), ungherese (`hu`), croato (`hr`), olandese (`nl`), italiano (`it`), francese (`fr`), inglese (`en`), russo (`ru`), ucraino (`uk`), spagnolo (`es`), portoghese (`pt`) e Personalizzato (`custom`)
 - **Gruppi di comandi preimpostati:** 10
 - **Entità precaricate:** 0

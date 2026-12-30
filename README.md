@@ -8,7 +8,7 @@
 
 Part of the [Zapny](https://zapny.eu) family: small, dependable add-ons for Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -74,7 +74,7 @@ Beyond the numbers: local commands keep working when the internet or the AI serv
 - **Smart Search, Duplicate and Duplicate Checks:** Find entities by name, area, alias or entity ID with words in any order (diacritics and word endings ignored), duplicate an entity, group command or attribute command with one click, and get a warning before saving phrases that would clash.
 - **Custom Commands for Any Domain:** Add your own command manually for any Home Assistant service and domain — with a JSON data template.
 - **Translated Panel:** The sidebar panel is available in English, Slovak, Czech, Polish, Croatian, German, Dutch, French, Italian, Russian and Ukrainian (follows your Home Assistant profile language, switchable in the top bar). Placeholder examples follow your voice language.
-- **Non-Destructive Updates:** All user-configured commands, entities, group commands, and voice responses are stored permanently in Home Assistant's `.storage/lexi_assist_workspace` and are always preserved across HACS updates.
+- **Non-Destructive Updates:** All user-configured commands, entities, group commands, and voice responses are stored permanently in Home Assistant's `.storage/lexi_assist_workspace` and are always preserved across Marketplace updates.
 - **Native Home Assistant Sidebar Panel:** Add, edit, remove, and test phrases anytime directly inside Home Assistant's sidebar — changes take effect immediately with **zero Home Assistant restarts**.
 
 ---
@@ -116,15 +116,16 @@ LexiAssist declares `MATCH_ALL` language support and full Unicode normalization,
 
 ## Installation Guide
 
-### Option A: Install via HACS (Recommended)
+### Option A: Install from the Marketplace (Recommended)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Or manually in HACS:
-1. In Home Assistant, open **HACS → Integrations**.
-2. Click the **⋮** menu in the top-right corner and select **Custom repositories**.
-3. Paste `https://github.com/zapny-ha/zapny-lexi-assist`, choose category **Integration**, and click **Add**.
-4. Find **Zapny LexiAssist** in HACS, click **Download**, and **Restart Home Assistant**.
+Or by hand:
+1. In Home Assistant, go to **Settings → Marketplace** and select **Add from link**.
+2. Paste `https://github.com/zapny-ha/zapny-lexi-assist` and click **Add**.
+3. Open **Zapny LexiAssist** in the list, click **Install**, and **Restart Home Assistant**.
+
+On Home Assistant 2026.10 or older, add the same link in HACS under **Custom repositories**, type **Integration**. The button above needs 2026.11 or newer.
 
 ### Option B: Manual Installation
 
@@ -364,7 +365,7 @@ LexiAssist bundles transparent PNG brand icons in `custom_components/lexi_assist
 
 ## Package Summary
 
-- **Export Mode:** Clean Final HACS Release (zero preloaded entities, auto-detected multi-language setup)
+- **Export Mode:** Clean Final Marketplace Release (zero preloaded entities, auto-detected multi-language setup)
 - **Bundled Starter Languages:** Slovak (`sk`), Czech (`cs`), Polish (`pl`), German (`de`), Hungarian (`hu`), Croatian (`hr`), Dutch (`nl`), Italian (`it`), French (`fr`), English (`en`), Russian (`ru`), Ukrainian (`uk`), Spanish (`es`), Portuguese (`pt`), plus Custom (`custom`)
 - **Preloaded Command Groups:** 10
 - **Preloaded Entities:** 0
