@@ -8,7 +8,7 @@
 
 Súčasť rodiny [Zapny](https://zapny.eu): malé, spoľahlivé doplnky pre Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ A mimo čísel: lokálne príkazy fungujú, aj keď vypadne internet alebo AI sl
 - **Inteligentné hľadanie, duplikovanie a kontrola duplicít:** entity nájdeš podľa názvu, miestnosti, aliasu alebo entity ID so slovami v ľubovoľnom poradí (bez ohľadu na diakritiku a koncovky), entitu či príkaz zduplikuješ jedným klikom a pred uložením kolidujúcich fráz dostaneš upozornenie.
 - **Vlastné príkazy pre ľubovoľnú doménu:** ľubovoľná služba Home Assistant s dátovou šablónou v JSON.
 - **Preložený panel:** angličtina, slovenčina, čeština, poľština, chorvátčina, nemčina, holandčina, francúzština, taliančina, ruština a ukrajinčina (podľa jazyka profilu v Home Assistant, prepínateľné v hornej lište).
-- **Aktualizácie bez straty dát:** všetko, čo nastavíš, je uložené v `.storage/lexi_assist_workspace` a zostane zachované pri každej aktualizácii cez HACS.
+- **Aktualizácie bez straty dát:** všetko, čo nastavíš, je uložené v `.storage/lexi_assist_workspace` a zostane zachované pri každej aktualizácii cez Marketplace.
 - **Natívny panel v bočnom menu:** pridávaj, upravuj a skúšaj frázy priamo v Home Assistant — zmeny platia hneď, **bez reštartu**.
 
 ---
@@ -118,15 +118,16 @@ LexiAssist deklaruje podporu `MATCH_ALL` a plnú Unicode normalizáciu, takže f
 
 ## Inštalácia
 
-### Možnosť A: cez HACS (odporúčané)
+### Možnosť A: cez Marketplace (odporúčané)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Alebo ručne v HACS:
-1. V Home Assistant otvor **HACS → Integrations**.
-2. Klikni na **⋮** vpravo hore a vyber **Custom repositories**.
-3. Vlož `https://github.com/zapny-ha/zapny-lexi-assist`, kategória **Integration**, klikni **Add**.
-4. Nájdi **Zapny LexiAssist**, klikni **Download** a **reštartuj Home Assistant**.
+Alebo ručne:
+1. V Home Assistante otvor **Nastavenia → Marketplace** a vyber **Pridať z odkazu**.
+2. Vlož `https://github.com/zapny-ha/zapny-lexi-assist` a klikni na **Pridať**.
+3. V zozname otvor **Zapny LexiAssist**, klikni na **Inštalovať** a **reštartuj Home Assistant**.
+
+V Home Assistante 2026.10 a staršom pridaj ten istý odkaz v HACS cez **Vlastné repozitáre**, typ **Integration**. Tlačidlo vyššie potrebuje verziu 2026.11 alebo novšiu.
 
 ### Možnosť B: ručná inštalácia
 
@@ -365,7 +366,7 @@ LexiAssist obsahuje priehľadné PNG ikony v `custom_components/lexi_assist/bran
 
 ## Zhrnutie balíka
 
-- **Režim:** čisté vydanie pre HACS (žiadne prednastavené entity, automatická voľba jazyka)
+- **Režim:** čisté vydanie pre Marketplace (žiadne prednastavené entity, automatická voľba jazyka)
 - **Štartovacie jazyky:** slovenčina (`sk`), čeština (`cs`), poľština (`pl`), nemčina (`de`), maďarčina (`hu`), chorvátčina (`hr`), holandčina (`nl`), taliančina (`it`), francúzština (`fr`), angličtina (`en`), ruština (`ru`), ukrajinčina (`uk`), španielčina (`es`), portugalčina (`pt`) a Vlastný (`custom`)
 - **Prednastavené skupiny príkazov:** 10
 - **Prednastavené entity:** 0

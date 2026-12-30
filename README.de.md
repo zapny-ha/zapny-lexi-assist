@@ -8,7 +8,7 @@
 
 Teil der [Zapny](https://zapny.eu)-Familie: kleine, zuverlässige Erweiterungen für Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ Und jenseits der Zahlen: Lokale Befehle funktionieren auch, wenn Internet oder K
 - **Intelligente Suche, Duplizieren und Duplikatprüfung:** Finde Entitäten über Name, Bereich, Alias oder Entity-ID mit Wörtern in beliebiger Reihenfolge (ohne Rücksicht auf Akzente und Endungen), dupliziere eine Entität oder einen Befehl mit einem Klick und erhalte eine Warnung, bevor kollidierende Phrasen gespeichert werden.
 - **Eigene Befehle für jede Domäne:** jeder Home-Assistant-Dienst mit einer JSON-Datenvorlage.
 - **Übersetztes Panel:** Englisch, Slowakisch, Tschechisch, Polnisch, Kroatisch, Deutsch, Niederländisch, Französisch, Italienisch, Russisch und Ukrainisch (folgt der Sprache deines Home-Assistant-Profils, umschaltbar in der oberen Leiste).
-- **Updates ohne Datenverlust:** Alles, was du einrichtest, liegt in `.storage/lexi_assist_workspace` und bleibt bei jedem HACS-Update erhalten.
+- **Updates ohne Datenverlust:** Alles, was du einrichtest, liegt in `.storage/lexi_assist_workspace` und bleibt bei jedem Marketplace-Update erhalten.
 - **Natives Seitenleisten-Panel:** Phrasen direkt in Home Assistant hinzufügen, bearbeiten und testen — Änderungen gelten sofort, **ohne Neustart**.
 
 ---
@@ -118,15 +118,16 @@ LexiAssist meldet `MATCH_ALL`-Sprachunterstützung und volle Unicode-Normalisier
 
 ## Installation
 
-### Option A: über HACS (empfohlen)
+### Option A: über den Marketplace (empfohlen)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Oder manuell in HACS:
-1. Öffne in Home Assistant **HACS → Integrations**.
-2. Klicke oben rechts auf **⋮** und wähle **Custom repositories**.
-3. Füge `https://github.com/zapny-ha/zapny-lexi-assist` ein, Kategorie **Integration**, klicke **Add**.
-4. Suche **Zapny LexiAssist**, klicke **Download** und **starte Home Assistant neu**.
+Oder manuell:
+1. Öffne in Home Assistant **Einstellungen → Marketplace** und wähle **Über Link hinzufügen**.
+2. Füge `https://github.com/zapny-ha/zapny-lexi-assist` ein und klicke auf **Hinzufügen**.
+3. Öffne **Zapny LexiAssist** in der Liste, klicke auf **Installieren** und **starte Home Assistant neu**.
+
+In Home Assistant 2026.10 oder älter füge denselben Link in HACS unter **Custom repositories** hinzu, Typ **Integration**. Die Schaltfläche oben braucht 2026.11 oder neuer.
 
 ### Option B: manuelle Installation
 
@@ -365,7 +366,7 @@ LexiAssist bringt transparente PNG-Symbole in `custom_components/lexi_assist/bra
 
 ## Paketübersicht
 
-- **Modus:** sauberes HACS-Release (keine vorinstallierten Entitäten, automatische Sprachwahl)
+- **Modus:** sauberes Marketplace-Release (keine vorinstallierten Entitäten, automatische Sprachwahl)
 - **Startsprachen:** Slowakisch (`sk`), Tschechisch (`cs`), Polnisch (`pl`), Deutsch (`de`), Ungarisch (`hu`), Kroatisch (`hr`), Niederländisch (`nl`), Italienisch (`it`), Französisch (`fr`), Englisch (`en`), Russisch (`ru`), Ukrainisch (`uk`), Spanisch (`es`), Portugiesisch (`pt`) und Eigenes (`custom`)
 - **Vorinstallierte Befehlsgruppen:** 10
 - **Vorinstallierte Entitäten:** 0

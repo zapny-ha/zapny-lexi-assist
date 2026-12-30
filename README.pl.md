@@ -8,7 +8,7 @@
 
 Część rodziny [Zapny](https://zapny.eu): małe, niezawodne dodatki do Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ Poza liczbami: lokalne polecenia działają także wtedy, gdy padnie internet lu
 - **Inteligentne wyszukiwanie, duplikowanie i kontrola duplikatów:** encje znajdziesz po nazwie, pomieszczeniu, aliasie lub entity ID ze słowami w dowolnej kolejności (bez względu na znaki diakrytyczne i końcówki), encję lub polecenie zduplikujesz jednym kliknięciem, a przed zapisaniem kolidujących fraz dostaniesz ostrzeżenie.
 - **Własne polecenia dla dowolnej domeny:** dowolna usługa Home Assistant z szablonem danych w JSON.
 - **Przetłumaczony panel:** angielski, słowacki, czeski, polski, chorwacki, niemiecki, niderlandzki, francuski, włoski, rosyjski i ukraiński (według języka profilu w Home Assistant, przełączany w górnym pasku).
-- **Aktualizacje bez utraty danych:** wszystko, co ustawisz, jest zapisane w `.storage/lexi_assist_workspace` i zostaje zachowane przy każdej aktualizacji przez HACS.
+- **Aktualizacje bez utraty danych:** wszystko, co ustawisz, jest zapisane w `.storage/lexi_assist_workspace` i zostaje zachowane przy każdej aktualizacji przez Marketplace.
 - **Natywny panel w menu bocznym:** dodawaj, edytuj i testuj frazy wprost w Home Assistant — zmiany działają od razu, **bez restartu**.
 
 ---
@@ -118,15 +118,16 @@ LexiAssist deklaruje obsługę `MATCH_ALL` i pełną normalizację Unicode, wię
 
 ## Instalacja
 
-### Opcja A: przez HACS (zalecane)
+### Opcja A: przez Marketplace (zalecane)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Albo ręcznie w HACS:
-1. W Home Assistant otwórz **HACS → Integrations**.
-2. Kliknij **⋮** w prawym górnym rogu i wybierz **Custom repositories**.
-3. Wklej `https://github.com/zapny-ha/zapny-lexi-assist`, kategoria **Integration**, kliknij **Add**.
-4. Znajdź **Zapny LexiAssist**, kliknij **Download** i **uruchom ponownie Home Assistant**.
+Albo ręcznie:
+1. W Home Assistant otwórz **Ustawienia → Marketplace** i wybierz **Dodaj z linku**.
+2. Wklej `https://github.com/zapny-ha/zapny-lexi-assist` i kliknij **Dodaj**.
+3. Otwórz **Zapny LexiAssist** na liście, kliknij **Zainstaluj** i **uruchom ponownie Home Assistant**.
+
+W Home Assistant 2026.10 i starszych dodaj ten sam link w HACS przez **Custom repositories**, typ **Integration**. Przycisk powyżej wymaga wersji 2026.11 lub nowszej.
 
 ### Opcja B: instalacja ręczna
 
@@ -365,7 +366,7 @@ LexiAssist zawiera przezroczyste ikony PNG w `custom_components/lexi_assist/bran
 
 ## Podsumowanie pakietu
 
-- **Tryb:** czyste wydanie dla HACS (bez wstępnie dodanych encji, automatyczny wybór języka)
+- **Tryb:** czyste wydanie dla Marketplace (bez wstępnie dodanych encji, automatyczny wybór języka)
 - **Języki startowe:** słowacki (`sk`), czeski (`cs`), polski (`pl`), niemiecki (`de`), węgierski (`hu`), chorwacki (`hr`), niderlandzki (`nl`), włoski (`it`), francuski (`fr`), angielski (`en`), rosyjski (`ru`), ukraiński (`uk`), hiszpański (`es`), portugalski (`pt`) oraz Własny (`custom`)
 - **Wstępnie ustawione grupy poleceń:** 10
 - **Wstępnie dodane encje:** 0

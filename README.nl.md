@@ -8,7 +8,7 @@
 
 Onderdeel van de [Zapny](https://zapny.eu)-familie: kleine, betrouwbare uitbreidingen voor Home Assistant.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 ![Local Execution](https://img.shields.io/badge/Execution-100%25%20Local%20%3C1ms-0284c7.svg)
 ![Languages](https://img.shields.io/badge/Languages-Any%20Language%20(Inflected%20Ready)-16a34a.svg)
 
@@ -76,7 +76,7 @@ En los van de cijfers: lokale commando’s werken ook als internet of de AI-dien
 - **Slim zoeken, dupliceren en duplicaatcontrole:** vind entiteiten op naam, ruimte, alias of entity-ID met woorden in willekeurige volgorde (accenten en woorduitgangen maken niet uit), dupliceer een entiteit of commando met één klik en krijg een waarschuwing voordat botsende zinnen worden opgeslagen.
 - **Eigen commando’s voor elk domein:** elke Home Assistant-service met een JSON-datasjabloon.
 - **Vertaald paneel:** Engels, Slowaaks, Tsjechisch, Pools, Kroatisch, Duits, Nederlands, Frans, Italiaans, Russisch en Oekraïens (volgt de taal van je Home Assistant-profiel, te wisselen in de bovenbalk).
-- **Updates zonder gegevensverlies:** alles wat je instelt staat in `.storage/lexi_assist_workspace` en blijft bewaard bij elke HACS-update.
+- **Updates zonder gegevensverlies:** alles wat je instelt staat in `.storage/lexi_assist_workspace` en blijft bewaard bij elke Marketplace-update.
 - **Eigen paneel in de zijbalk:** zinnen direct in Home Assistant toevoegen, bewerken en testen — wijzigingen gelden meteen, **zonder herstart**.
 
 ---
@@ -120,15 +120,16 @@ LexiAssist meldt `MATCH_ALL`-taalondersteuning en volledige Unicode-normalisatie
 
 ## Installatie
 
-### Optie A: via HACS (aanbevolen)
+### Optie A: via de Marketplace (aanbevolen)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=zapny-ha&repository=zapny-lexi-assist&category=integration)
 
-Of handmatig in HACS:
-1. Open in Home Assistant **HACS → Integrations**.
-2. Klik rechtsboven op **⋮** en kies **Custom repositories**.
-3. Plak `https://github.com/zapny-ha/zapny-lexi-assist`, categorie **Integration**, klik **Add**.
-4. Zoek **Zapny LexiAssist**, klik **Download** en **herstart Home Assistant**.
+Of handmatig:
+1. Open in Home Assistant **Instellingen → Marketplace** en kies **Via link toevoegen**.
+2. Plak `https://github.com/zapny-ha/zapny-lexi-assist` en klik op **Toevoegen**.
+3. Open **Zapny LexiAssist** in de lijst, klik op **Installeren** en **herstart Home Assistant**.
+
+In Home Assistant 2026.10 of ouder voeg je dezelfde link toe in HACS via **Custom repositories**, type **Integration**. De knop hierboven vereist 2026.11 of nieuwer.
 
 ### Optie B: handmatige installatie
 
@@ -367,7 +368,7 @@ LexiAssist bevat transparante PNG-pictogrammen in `custom_components/lexi_assist
 
 ## Pakketoverzicht
 
-- **Modus:** schone HACS-release (geen vooraf geladen entiteiten, automatische taalkeuze)
+- **Modus:** schone Marketplace-release (geen vooraf geladen entiteiten, automatische taalkeuze)
 - **Starttalen:** Slowaaks (`sk`), Tsjechisch (`cs`), Pools (`pl`), Duits (`de`), Hongaars (`hu`), Kroatisch (`hr`), Nederlands (`nl`), Italiaans (`it`), Frans (`fr`), Engels (`en`), Russisch (`ru`), Oekraïens (`uk`), Spaans (`es`), Portugees (`pt`) en Eigen (`custom`)
 - **Vooraf ingestelde commandogroepen:** 10
 - **Vooraf geladen entiteiten:** 0
