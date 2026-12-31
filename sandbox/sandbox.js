@@ -5,7 +5,7 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
 const WS_KEY = "lexi-sandbox-workspace-v1";
 const ST_KEY = "lexi-sandbox-states-v1";
 const VOICE_LANG = "sk";
-const PANEL_VERSION = "1.3.8";
+const PANEL_VERSION = "1.3.9";
 
 const AREAS = {
   "light.obyvacka_strop": "Obývačka", "light.vianocna_retaz": "Obývačka", "climate.klima_obyvacka": "Obývačka",
@@ -30,6 +30,11 @@ const DEFAULT_STATES = () => ({
   "input_boolean.rezim_hosti": ["off", { friendly_name: "Režim hostí" }],
   "climate.klima_obyvacka": ["off", { friendly_name: "Klíma obývačka", hvac_modes: ["off", "cool", "heat", "auto", "dry", "fan_only"], preset_modes: ["eco", "comfort", "boost", "sleep"], preset_mode: "comfort", fan_modes: ["auto", "low", "medium", "high"], fan_mode: "auto", temperature: 22, current_temperature: 23.4, unit_of_measurement: "°C" }],
   "cover.zaluzie_spalna": ["open", { friendly_name: "Žalúzie spálňa", current_position: 100 }],
+  "cover.zaluzie_obyvacka_1": ["closed", { friendly_name: "Žalúzie obývačka 1 (RF)", current_position: 0 }],
+  "cover.zaluzie_obyvacka_2": ["closed", { friendly_name: "Žalúzie obývačka 2 (RF)", current_position: 0 }],
+  "cover.zaluzie_obyvacka_3": ["closed", { friendly_name: "Žalúzie obývačka 3 (RF)", current_position: 0 }],
+  "select.vysavac_rezim": ["mopping", { friendly_name: "Režim vysávača", options: ["sweeping", "mopping", "sweeping_and_mopping"] }],
+  "script.vysavac_kuchyna": ["off", { friendly_name: "Vysávač – kuchyňa" }],
   "lock.vchodove_dvere": ["locked", { friendly_name: "Vchodové dvere" }],
   "media_player.televizor": ["off", { friendly_name: "Televízor", source_list: ["HDMI 1", "HDMI 2", "Netflix", "YouTube", "TV"], source: "TV", volume_level: 0.2 }],
   "fan.ventilator_pracovna": ["off", { friendly_name: "Ventilátor pracovňa", percentage: 0, preset_modes: ["normal", "sleep", "turbo"] }],
@@ -197,8 +202,18 @@ async function callWS(msg) {
   const res = JSON.parse(bridge.handle(JSON.stringify(msg), JSON.stringify(wsContext())));
   if (res._persist) { store.set(WS_KEY, JSON.stringify(res._persist)); delete res._persist; }
   if (res._execute) {
-    for (const sc of res.service_calls && res.service_calls.length ? res.service_calls : [res.service_call]) {
-      callService(sc.domain, sc.service, sc.data || {}, sc.target || {});
+    const calls = res.service_calls && res.service_calls.length ? res.service_calls : [res.service_call];
+    if (res.sequence) {
+      // Sequence: one step after another with its pause, in the background (like conversation.py).
+      (async () => {
+        for (const sc of calls) {
+          callService(sc.domain, sc.service, sc.data || {}, sc.target || {});
+          refresh();
+          if (sc.delay_ms) await new Promise((ok) => setTimeout(ok, sc.delay_ms));
+        }
+      })();
+    } else {
+      for (const sc of calls) callService(sc.domain, sc.service, sc.data || {}, sc.target || {});
     }
     res.executed = true;
     delete res._execute;

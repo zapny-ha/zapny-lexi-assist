@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Literal
 
@@ -78,8 +79,15 @@ class LexiAssistConversationEntity(conversation.ConversationEntity):
                     )
             else:
                 try:
+                    calls = result.get("service_calls") or [service_call]
+                    if result.get("sequence"):
+                        # Sequence: steps one after another with pauses; the reply does not wait.
+                        self.hass.async_create_background_task(
+                            self._run_sequence(calls, user_input.context, spoken_label),
+                            "lexi_assist_sequence",
+                        )
                     # Group commands switch several domains: one call per domain.
-                    for call in result.get("service_calls") or [service_call]:
+                    for call in [] if result.get("sequence") else calls:
                         await self.hass.services.async_call(
                             call["domain"],
                             call["service"],
@@ -133,3 +141,24 @@ class LexiAssistConversationEntity(conversation.ConversationEntity):
             response=response,
             conversation_id=user_input.conversation_id,
         )
+
+    async def _run_sequence(self, calls: list[dict], context, name: str) -> None:
+        """Run sequence steps in order; a failed step is logged and the next one still runs."""
+        for call in calls:
+            try:
+                await self.hass.services.async_call(
+                    call["domain"],
+                    call["service"],
+                    call.get("data", {}),
+                    target=call.get("target"),
+                    blocking=True,
+                    context=context,
+                )
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.error(
+                    "LexiAssist sequence %s: step %s.%s on %s failed: %s",
+                    name, call["domain"], call["service"],
+                    (call.get("target") or {}).get("entity_id"), err,
+                )
+            if call.get("delay_ms"):
+                await asyncio.sleep(call["delay_ms"] / 1000)
