@@ -11,12 +11,16 @@ const _q = _ver ? "?v=" + encodeURIComponent(_ver) : "";
 // A top-level await delays the define, so those assignments landed on an un-upgraded element and
 // the panel stayed blank (1.3.0). The element is defined synchronously; helpers load in the background.
 let getCatalogOptions, getCatalogPhrases, translate, resolveUiLanguage, UI_LANGUAGES, hasLanguage;
-const _depsReady = Promise.all([import("./lexi-option-catalog.js" + _q), import("./lexi-i18n.js" + _q)]).then(
-  ([catalog, i18n]) => {
-    ({ getCatalogOptions, getCatalogPhrases } = catalog);
-    ({ translate, resolveUiLanguage, UI_LANGUAGES, hasLanguage } = i18n);
-  }
-);
+const _depsReady = Promise.all([
+  import("./lexi-option-catalog.js" + _q),
+  import("./lexi-i18n.js" + _q),
+  import("./lexi-sequences.js" + _q),
+]).then(([catalog, i18n, sequences]) => {
+  ({ getCatalogOptions, getCatalogPhrases } = catalog);
+  ({ translate, resolveUiLanguage, UI_LANGUAGES, hasLanguage } = i18n);
+  // 1.3.9: sequences (steps one after another with pauses)
+  sequences.installSequences(LexiAssistPanel.prototype);
+});
 
 const TEMP_SUFFIXES = ["°c", "°f", "°", "degrees", "degree", "stupňov", "stupne", "stupeň", "stupňů", "stupně", "stopni", "stopnie", "grad", "grade", "fok", "fokra", "stupnjeva", "stupnja", "градусов", "градуса", "градусів", "градуси", "graden", "degrés", "degré", "gradi", "grado"];
 const PCT_SUFFIXES = ["%", "percent", "percento", "percenta", "prozent", "procent", "procenta", "procentu", "posto", "százalék", "százalékra", "процентов", "процента", "відсотків", "відсотки", "pour cent", "per cento"];
@@ -222,8 +226,9 @@ class LexiAssistPanel extends HTMLElement {
     this._grpEntitySearch = "";
     this._entQuery = "";
     this._entNotice = null; // {id, kind, eid, otherId} warning shown in the entity editor
-    this._listQ = { grp: "", attr: "", cmd: "" };
-    this._listSort = { grp: "newest", attr: "newest", cmd: "default" };
+    this._listQ = { grp: "", attr: "", cmd: "", seq: "" };
+    this._listSort = { grp: "newest", attr: "newest", cmd: "default", seq: "newest" };
+    this._selectedSeqIdx = 0;
     try {
       Object.assign(this._listSort, JSON.parse(window.localStorage.getItem("lexi_assist_list_sort") || "{}"));
     } catch {}
@@ -1180,6 +1185,10 @@ class LexiAssistPanel extends HTMLElement {
           border: 1px solid rgba(3, 105, 161, 0.25);
         }
         button.chip { cursor: pointer; }
+        .seq-steps { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 10px; }
+        .seq-step { border: 1px solid var(--divider-color, #e2e8f0); border-radius: 10px; padding: 10px 12px; }
+        .seq-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .seq-step-head .btn-sm { min-width: 36px; min-height: 32px; }
         .chip.used { opacity: 0.45; }
         .chip-x {
           background: none; border: none; color: inherit; cursor: pointer;
@@ -1222,6 +1231,7 @@ class LexiAssistPanel extends HTMLElement {
       <div class="tabs">
         <button class="tab ${this._tab === "entities" ? "active" : ""}" data-tab="entities">${this._escapeHtml(this._t("tab.entities"))} (${(ws.entities || []).length})</button>
         <button class="tab ${this._tab === "groups" ? "active" : ""}" data-tab="groups">${this._escapeHtml(this._t("tab.groups"))} (${(ws.groupCommands || []).length})</button>
+        <button class="tab ${this._tab === "sequences" ? "active" : ""}" data-tab="sequences">${this._escapeHtml(this._t("tab.sequences"))} (${(ws.sequences || []).length})</button>
         <button class="tab ${this._tab === "attributes" ? "active" : ""}" data-tab="attributes">${this._escapeHtml(this._t("tab.attributes"))} (${(ws.attributeCommands || []).length})</button>
         <button class="tab ${this._tab === "commands" ? "active" : ""}" data-tab="commands">${this._escapeHtml(this._t("tab.commands"))} (${(ws.actions || []).length})</button>
         <button class="tab ${this._tab === "combinations" ? "active" : ""}" data-tab="combinations">${this._escapeHtml(this._t("tab.combinations"))} (${this._stats.phrase_count})</button>
@@ -1229,7 +1239,7 @@ class LexiAssistPanel extends HTMLElement {
       </div>
       </div>
 
-      <div class="content ${["entities", "groups", "attributes", "commands"].includes(this._tab) || (this._tab === "combinations" && this._comboSubtab === "phrases") ? "fixed" : ""}">
+      <div class="content ${["entities", "groups", "sequences", "attributes", "commands"].includes(this._tab) || (this._tab === "combinations" && this._comboSubtab === "phrases") ? "fixed" : ""}">
         <div class="stats">
           <div><div class="stat-label">${this._escapeHtml(this._t("stat.combinations"))}</div><div class="stat-val">${this._stats.phrase_count}</div><div class="muted">${this._escapeHtml(this._t("stat.compiled", { ms: this._stats.build_time_ms }))}</div></div>
           <div><div class="stat-label">${this._escapeHtml(this._t("stat.entities"))}</div><div class="stat-val">${(ws.entities || []).length}</div><div class="muted">${this._escapeHtml(this._t("stat.entity_split", { active: activeCount, direct: directCount, passive: passiveCount }))}</div></div>
@@ -1239,6 +1249,7 @@ class LexiAssistPanel extends HTMLElement {
 
         ${this._tab === "entities" ? this._renderEntitiesTab(ws) : ""}
         ${this._tab === "groups" ? this._renderGroupsTab(ws) : ""}
+        ${this._tab === "sequences" ? this._renderSequencesTab(ws) : ""}
         ${this._tab === "attributes" ? this._renderAttributesTab(ws) : ""}
         ${this._tab === "commands" ? this._renderCommandsTab(ws) : ""}
         ${this._tab === "combinations" ? this._renderCombinationsTab() : ""}
@@ -1662,6 +1673,7 @@ class LexiAssistPanel extends HTMLElement {
       };
     }
     this._bindAttributeEvents(ws);
+    if (this._tab === "sequences" && this._bindSequenceEvents) this._bindSequenceEvents(ws);
     const delGrpBtn = $("delSelectedGrpBtn");
     if (delGrpBtn) {
       delGrpBtn.onclick = () => {
@@ -1861,7 +1873,7 @@ class LexiAssistPanel extends HTMLElement {
   /** Deep copy of an entity / group / attribute record with a new id, marked as a copy. */
   _cloneRecord(src, kind) {
     const copy = JSON.parse(JSON.stringify(src, (k, v) => (k.startsWith("_") ? undefined : v)));
-    const prefix = kind === "ent" ? "ent-" : kind === "grp" ? "grp-" : "attr-";
+    const prefix = kind === "ent" ? "ent-" : kind === "grp" ? "grp-" : kind === "seq" ? "seq-" : "attr-";
     copy.id = prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
     copy.createdAt = Date.now();
     delete copy.migratedFrom;
