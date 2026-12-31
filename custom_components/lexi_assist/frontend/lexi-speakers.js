@@ -24,6 +24,7 @@ const methods = {
     if (kind === "ent") return (ws.entities || [])[idx];
     if (kind === "grp") return (ws.groupCommands || [])[idx];
     if (kind === "attr") return (ws.attributeCommands || [])[idx];
+    if (kind === "seq") return (ws.sequences || [])[idx];
     if (kind === "cmd") return this._cmdDraft && this._cmdDraft.items[idx];
     return null;
   },

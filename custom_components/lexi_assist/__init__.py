@@ -56,6 +56,7 @@ def _ensure_workspace_defaults(workspace: dict) -> dict:
     workspace.setdefault("groupCommands", [])
     workspace.setdefault("attributeCommands", [])
     workspace.setdefault("blockedPhrases", [])
+    workspace.setdefault("sequences", [])
     return workspace
 
 

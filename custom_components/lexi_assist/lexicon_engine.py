@@ -223,6 +223,79 @@ def group_service_calls(action: str, entity_ids: list[str]) -> list[dict[str, An
     ]
 
 
+# ---------- sequences (1.3.9 / 1.4.0b8) ----------
+SEQ_DEFAULT_DELAY_MS = 500
+SEQ_MAX_DELAY_MS = 60000
+SEQ_MAX_STEPS = 50
+# Service -> data field filled with the step's value.
+SEQ_VALUE_FIELDS = {
+    "set_value": "value",
+    "select_option": "option",
+    "set_cover_position": "position",
+    "volume_set": "volume_level",
+    "set_temperature": "temperature",
+    "set_percentage": "percentage",
+    "set_hvac_mode": "hvac_mode",
+    "set_preset_mode": "preset_mode",
+    "set_fan_speed": "fan_speed",
+}
+SEQ_TEXT_FIELDS = {"option", "hvac_mode", "preset_mode", "fan_speed"}
+
+
+def _seq_number(value: Any) -> Any:
+    try:
+        num = float(str(value).replace(",", ".").strip())
+    except ValueError:
+        return str(value)
+    return int(num) if num.is_integer() else num
+
+
+def sequence_step_call(step: dict[str, Any]) -> dict[str, Any] | None:
+    """Service call of one sequence step, or None when the step is incomplete.
+
+    step: {entityId, service ("cover.open_cover" or "open_cover"), value, data (JSON text), delayMs}
+    """
+    eid = str(step.get("entityId") or "").strip()
+    service = str(step.get("service") or "").strip()
+    if "." not in eid or not service or service.startswith("@"):
+        return None
+    if "." not in service:
+        service = f"{eid.split('.', 1)[0]}.{service}"
+    domain, name = service.split(".", 1)
+    data: dict[str, Any] = {}
+    raw = str(step.get("data") or "").strip()
+    if raw and raw != "{}":
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, dict):
+            data.update(parsed)
+    value = step.get("value")
+    field_name = SEQ_VALUE_FIELDS.get(name)
+    if field_name and value is not None and str(value).strip() != "":
+        data[field_name] = str(value).strip() if field_name in SEQ_TEXT_FIELDS else _seq_number(value)
+    try:
+        delay = int(float(step.get("delayMs", SEQ_DEFAULT_DELAY_MS)))
+    except (TypeError, ValueError):
+        delay = SEQ_DEFAULT_DELAY_MS
+    return {
+        "domain": domain,
+        "service": name,
+        "target": {"entity_id": eid},
+        "data": data,
+        "delay_ms": max(0, min(delay, SEQ_MAX_DELAY_MS)),
+    }
+
+
+def sequence_service_calls(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Calls of a sequence in order; the pause after the last step is dropped."""
+    calls = [c for c in (sequence_step_call(st) for st in (steps or [])[:SEQ_MAX_STEPS]) if c]
+    if calls:
+        calls[-1]["delay_ms"] = 0
+    return calls
+
+
 def _migrate_groups(workspace: dict[str, Any]) -> bool:
     changed = False
     for grp in workspace.get("groupCommands") or []:
@@ -413,6 +486,8 @@ class PhraseEntry:
     # Voice satellites (device ids) this phrase is limited to; empty = every satellite and the
     # typed Assist dialog (1.4.0b7).
     satellites: tuple[str, ...] = ()
+    # Sequence (1.3.9 / 1.4.0b8): steps run one after another with a pause between them.
+    steps: list[dict[str, Any]] = field(default_factory=list)
 
 
 def item_satellites(item: dict[str, Any] | None) -> tuple[str, ...]:
@@ -903,6 +978,54 @@ class LexiconEngine:
                 phrases.append(entry)
                 place(entry, False)
 
+        for seq in workspace.get("sequences", []) or []:
+            if not seq.get("enabled", True):
+                continue
+            steps = [st for st in (seq.get("steps") or []) if isinstance(st, dict)]
+            calls = sequence_service_calls(steps)
+            if not calls:
+                continue
+            entity_ids = list(dict.fromkeys(c["target"]["entity_id"] for c in calls))
+            seq_id = str(seq.get("id") or "seq")
+            seq_phrases = [str(p).strip() for p in (seq.get("phrases") or []) if str(p).strip()]
+            seq_name = str(seq.get("name") or (seq_phrases[0] if seq_phrases else "Sequence")).strip()
+            joined_ids = ", ".join(entity_ids)
+            sats = item_satellites(seq)
+            for raw_phrase in seq_phrases:
+                clean = re.sub(r"\s+", " ", raw_phrase).strip()
+                key = normalize_text(clean, fold)
+                if not key:
+                    continue
+                token = f"S:{key}|{seq_id}|{','.join(sats)}"
+                if token in seen_tokens:
+                    continue
+                seen_tokens.add(token)
+                entry = PhraseEntry(
+                    key=key,
+                    phrase=clean,
+                    action_id=seq_id,
+                    action_name=seq_name,
+                    entity_id=joined_ids,
+                    entity_friendly_name=seq_name,
+                    spoken_label=seq_name,
+                    domain="sequence",
+                    service="sequence",
+                    service_data_template="{}",
+                    response_template=str(seq.get("responseTemplate") or "").strip(),
+                    intent_type="service",
+                    requires_number=False,
+                    entity_ids=entity_ids,
+                    source="sequence",
+                    created_at=_record_time(seq),
+                    satellites=sats,
+                    steps=steps,
+                )
+                if (key, joined_ids) in blocked_keys:
+                    blocked.append(entry)
+                    continue
+                phrases.append(entry)
+                place(entry, False)
+
         self.phrases = phrases
         self.blocked = blocked
         self.exact_map = exact_map
@@ -1015,6 +1138,8 @@ class LexiconEngine:
                     "option_value": item.option_value,
                     "action_id": item.action_id,
                     "group_action": item.group_action,
+                    "steps": item.steps,
+                    "source": item.source,
                     "commands": [],
                 },
             )
@@ -1042,12 +1167,17 @@ class LexiconEngine:
                     r"[^a-z0-9]+", "_", f"lexi_assist_group_{grp['action_id']}".lower()
                 ).strip("_")
                 alias = f"LexiAssist group: {grp['friendly']} ({grp['group_action']})"
+            if grp.get("source") == "sequence":
+                raw_id = re.sub(
+                    r"[^a-z0-9]+", "_", f"lexi_assist_sequence_{grp['action_id']}".lower()
+                ).strip("_")
+                alias = f"LexiAssist sequence: {grp['friendly']}"
             if grp.get("option_value"):
                 alias += f" = {grp['option_value']}"
             alias = alias.replace('"', '\\"')
             lines.append(f'- id: "{raw_id}"')
             lines.append(f'  alias: "{alias}"')
-            lines.append("  mode: parallel")
+            lines.append("  mode: single" if grp.get("source") == "sequence" else "  mode: parallel")
             lines.append("  triggers:")
             lines.append("    - trigger: conversation")
             lines.append("      command:")
@@ -1062,6 +1192,19 @@ class LexiconEngine:
                     .replace("{state}", f"{{{{ states('{grp['entity_id']}') }}}}")
                     .replace('"', '\\"')
                 )
+                lines.append(f'    - set_conversation_response: "{reply}"')
+            elif grp.get("source") == "sequence":
+                for call in sequence_service_calls(grp["steps"]):
+                    lines.append(f"    - action: {call['domain']}.{call['service']}")
+                    lines.append("      target:")
+                    lines.append(f"        entity_id: {call['target']['entity_id']}")
+                    if call["data"]:
+                        lines.append("      data:")
+                        for d_key, d_val in call["data"].items():
+                            lines.append(f"        {d_key}: {json.dumps(d_val, ensure_ascii=False)}")
+                    if call["delay_ms"]:
+                        lines.append(f"    - delay:\n        milliseconds: {call['delay_ms']}")
+                reply = grp["response_template"].replace('"', '\\"')
                 lines.append(f'    - set_conversation_response: "{reply}"')
             elif grp.get("group_action"):
                 for call in group_service_calls(grp["group_action"], grp["entity_ids"]):
@@ -1111,6 +1254,8 @@ class LexiconEngine:
         """All service calls of a match: one per domain for group commands, else one."""
         if entry.intent_type == "query":
             return []
+        if entry.source == "sequence":
+            return sequence_service_calls(entry.steps)
         if entry.group_action:
             return group_service_calls(entry.group_action, entry.entity_ids)
         payload = self._build_service_payload(entry, number_val)
@@ -1121,6 +1266,9 @@ class LexiconEngine:
     ) -> dict[str, Any] | None:
         if entry.intent_type == "query":
             return None
+        if entry.source == "sequence":
+            calls = sequence_service_calls(entry.steps)
+            return calls[0] if calls else None
         if entry.group_action:
             calls = group_service_calls(entry.group_action, entry.entity_ids)
             return calls[0] if calls else None
@@ -1271,5 +1419,6 @@ class LexiconEngine:
             },
             "service_call": self._build_service_payload(entry, number_val),
             "service_calls": self._build_service_calls(entry, number_val),
+            "sequence": entry.source == "sequence",
             "latency_ms": round((time.perf_counter() - t0) * 1000, 3),
         }

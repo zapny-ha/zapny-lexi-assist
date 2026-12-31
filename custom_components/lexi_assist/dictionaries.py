@@ -47,7 +47,7 @@ def default_name(language: str) -> str:
 
 def ensure_workspace(ws: dict[str, Any]) -> dict[str, Any]:
     ws.setdefault("settings", {})
-    for key in ("areas", "entities", "actions", "groupCommands", "attributeCommands", "blockedPhrases"):
+    for key in ("areas", "entities", "actions", "groupCommands", "attributeCommands", "blockedPhrases", "sequences"):
         ws.setdefault(key, [])
     return ws
 
@@ -103,6 +103,11 @@ def rename_in_workspace(ws: dict[str, Any], old: str, new: str) -> bool:
         if norm_entity_id(c.get("entityId")) == old:
             c["entityId"] = new
             changed = True
+    for seq in ws.get("sequences") or []:
+        for st in seq.get("steps") or []:
+            if norm_entity_id(st.get("entityId")) == old:
+                st["entityId"] = new
+                changed = True
     for b in ws.get("blockedPhrases") or []:
         if isinstance(b, dict) and norm_entity_id(b.get("entityId")) == old:
             b["entityId"] = new
@@ -118,7 +123,10 @@ def remove_from_workspace(ws: dict[str, Any], eid: str) -> bool:
         sum(len(g.get("entityIds") or []) for g in ws.get("groupCommands") or []),
         len(ws.get("attributeCommands") or []),
         len(ws.get("blockedPhrases") or []),
+        sum(len(s.get("steps") or []) for s in ws.get("sequences") or []),
     )
+    for seq in ws.get("sequences") or []:
+        seq["steps"] = [st for st in seq.get("steps") or [] if norm_entity_id(st.get("entityId")) != eid]
     ws["entities"] = [e for e in ws.get("entities") or [] if norm_entity_id(e.get("entityId")) != eid]
     for g in ws.get("groupCommands") or []:
         g["entityIds"] = [x for x in g.get("entityIds") or [] if norm_entity_id(x) != eid]
@@ -131,6 +139,7 @@ def remove_from_workspace(ws: dict[str, Any], eid: str) -> bool:
         sum(len(g.get("entityIds") or []) for g in ws.get("groupCommands") or []),
         len(ws["attributeCommands"]),
         len(ws["blockedPhrases"]),
+        sum(len(s.get("steps") or []) for s in ws.get("sequences") or []),
     )
     return before != after
 
@@ -501,6 +510,9 @@ class DictionaryLibrary:
                     add(eid, d["id"], "group", (g.get("phrases") or [g.get("name") or ""])[0], g.get("id"))
             for c in ws.get("attributeCommands") or []:
                 add(c.get("entityId"), d["id"], "attribute", (c.get("phrases") or [""])[0], c.get("id"))
+            for seq in ws.get("sequences") or []:
+                for st in seq.get("steps") or []:
+                    add(st.get("entityId"), d["id"], "sequence", (seq.get("phrases") or [seq.get("name") or ""])[0], seq.get("id"))
         return out
 
     def missing_entities(self, exists: Callable[[str], bool]) -> list[dict[str, Any]]:

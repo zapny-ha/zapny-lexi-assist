@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0b8 (beta)
+
+### New
+- **Sequences.** New tab **Sequences**: one spoken phrase runs several steps one after another, with a pause after each step (500 ms by default, up to 60 s). A step is an entity and an action: turn on / off / toggle, open / close / stop / set position, lock / unlock, set a value (`input_number`, `number`), pick an option (`select`, `input_select`, with the entity's own options), run a script or scene, press a button, vacuum start / pause / return, media and climate actions, or any other service with JSON data. Examples: RF covers opened one by one so their signals do not cancel each other out; "vacuum the kitchen" sets the vacuum's mode `select` to `sweeping` and then runs the kitchen script.
+- The reply is spoken right away and the steps run in the background. If a step fails (for example an entity is unavailable), it is written to the log and the next steps still run.
+- Sequences can be limited to some Voice speakers, like other commands. They appear in Combinations, in the live tester and in the automations YAML export (with `delay` between the steps). Renaming or removing an entity updates the steps.
+- Also released in the stable **1.3.9** (without the speaker choice).
+- **Sandbox:** three RF covers, a vacuum mode `select` and a kitchen vacuum script to try sequences with.
+
 ## 1.4.0b7 (beta)
 
 ### New
